@@ -1,0 +1,30 @@
+/* Knotted shell: a glossy shell on black sand, then see-through on coral */
+@font-face{font-family:"Shrikhand";src:url(../fonts/shrikhand.woff2) format("woff2");font-display:swap}
+body{background:#1b1a1f;color:#fff3ec;font-size:19px}
+.shell h1,.shell h2{font:400 clamp(42px,min(5.4vw,9.4vh),88px)/.98 "Shrikhand",Figtree,serif;letter-spacing:-.01em}
+.shell h2{font-size:clamp(38px,4.8vw,72px);line-height:1.02}
+.holder,.holder canvas{position:absolute;inset:0;width:100%;height:100%}.holder canvas{cursor:grab;touch-action:pan-y}.holder canvas:active{cursor:grabbing}
+.s-beach,.s-line{position:relative;overflow:hidden;min-height:max(100vh,740px);padding:84px max(20px,3.4vw) 30px}
+.s-beach{display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.s-beach>:not(.holder),.s-line>:not(.holder){position:relative;z-index:1}
+.s-beach header{max-width:min(46vw,680px);pointer-events:none}.s-beach header p{max-width:27em;margin-top:20px;font-weight:500}
+.s-dial{width:min(40vw,520px)}
+.s-say{min-height:7em;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:26px;align-content:end;align-items:center}
+.s-say b{grid-row:1/3;align-self:end;font:400 clamp(58px,5.4vw,80px)/1 "Shrikhand",serif;font-variant-numeric:tabular-nums;min-width:2.35em}.s-say strong{font:400 28px/1.1 "Shrikhand",serif;align-self:end}.s-say span{align-self:start;font-size:17px;line-height:1.4;min-height:5.6em;margin-top:6px}
+.s-say.maybe b,.s-say.maybe strong{color:#b9acff}.s-say.never b,.s-say.never strong{color:#ff8a75}
+.s-cone{display:block;width:100%;height:auto;overflow:visible;margin-block:-14px}.s-flat{font-size:16px;margin-top:2px}
+.s-dial label{display:none;font-weight:700;margin-top:4px}
+.s-dial input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:linear-gradient(90deg,#fff3ec 57.78%,#8f7bff 57.78% 69.78%,#ff6a55 69.78%) center/calc(100% - 34px) 10px no-repeat;cursor:pointer}
+.s-dial input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;border:5px solid #1b1a1f;background:#fff;box-shadow:0 0 0 3px #fff}
+.s-dial input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;border:5px solid #1b1a1f;background:#fff;box-shadow:0 0 0 3px #fff}
+.s-zones{list-style:none;margin:0 17px;padding:0;position:relative;height:1.6em;font-weight:700;font-size:16px}.s-zones li{position:absolute;left:calc((var(--a) - 4)/9*100%);width:calc((var(--b) - var(--a))/9*100%);text-align:center}
+.s-again,.s-show{margin-top:16px;min-height:50px;padding:0 24px;border:0;border-radius:25px;background:#fff3ec;color:#1b1a1f;font-weight:800;cursor:pointer}.s-again:hover,.s-show:hover{background:#ff6a55;color:#1b1a1f}
+.s-line{background:#ff7a64;color:#3c0713;display:flex;align-items:center}.s-tell{max-width:min(38vw,520px);pointer-events:none}.s-tell button{pointer-events:auto;background:#3c0713;color:#fff3ec}.s-tell button:hover{background:#2b10d8;color:#fff}
+.s-tell p{margin-top:20px;font-weight:500}.s-tell .s-warm{font:400 30px/1.1 "Shrikhand",serif;min-height:1.1em;margin-top:28px;color:#2b10d8}
+.s-tags{position:absolute!important;inset:0;pointer-events:none}.s-tags b{position:absolute;left:-15px;top:-15px;width:30px;height:30px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px;transition:opacity .25s}
+.s-end{position:relative;background:#568391;color:#fff;padding:90px max(20px,3.4vw) 110px}.s-end p{max-width:34em;margin-top:20px;font-size:21px}.s-end .out{max-width:none}.s-tide{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:clamp(40px,7vw,90px);z-index:2}
+.s-line{padding-bottom:120px}
+.s-line .holder canvas{touch-action:none}
+@media(max-width:900px){.s-beach header,.s-dial,.s-tell p{max-width:none;width:100%}.s-beach{padding-top:84px;min-height:0;gap:0}.s-beach .holder,.s-line .holder{position:relative!important;inset:auto;width:auto;margin:0 calc(-1*max(20px,3.4vw))}
+.s-beach .holder{order:1;height:min(98vw,560px);-webkit-mask:linear-gradient(transparent,#000 9%,#000 86%,transparent);mask:linear-gradient(transparent,#000 9%,#000 86%,transparent)}.s-dial{order:2}.s-say{min-height:9.4em;column-gap:18px}.s-say b{font-size:56px;min-width:2.5em}
+.s-line{flex-direction:column;align-items:stretch;padding-top:80px;min-height:0;padding-bottom:110px}.s-tell{display:contents}.s-line .holder{order:1;height:min(104vw,600px)}.s-tell .s-warm{order:2;margin-top:0}.s-show{order:3;align-self:start}.s-line h2,.s-line p,.s-show{position:relative;z-index:1}}
