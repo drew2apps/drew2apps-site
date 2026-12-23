@@ -6,6 +6,7 @@
 // Run: npm run build   (Cloudflare Pages runs this on every push)
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
 const OUT = path.join(ROOT, "dist");
@@ -19,6 +20,13 @@ for (const name of fs.readdirSync(ROOT)) {
   if (SKIP.has(name)) continue;
   fs.cpSync(path.join(ROOT, name), path.join(OUT, name), { recursive: true });
 }
+
+// Browsers keep the desk's code for hours, so it gets a new address whenever it changes: desk/js-<hash>/ and desk/desk-<hash>.css.
+const desk = path.join(OUT, "desk"), hash = createHash("sha256");
+for (const f of fs.readdirSync(path.join(desk, "js")).sort()) hash.update(f).update(fs.readFileSync(path.join(desk, "js", f)));
+const V = hash.update(fs.readFileSync(path.join(desk, "desk.css"))).digest("hex").slice(0, 10);
+fs.renameSync(path.join(desk, "js"), path.join(desk, `js-${V}`));
+fs.renameSync(path.join(desk, "desk.css"), path.join(desk, `desk-${V}.css`));
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -58,13 +66,13 @@ const deskPage = ({ page, url, title, description, theme, plain }) => `<!doctype
   <meta name="theme-color" content="${theme}">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/desk/fonts/bagel.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/desk/desk.css">
+  <link rel="stylesheet" href="/desk/desk-${V}.css">
   <script type="importmap">{"imports":{"three":"/desk/lib/three.module.js"}}</script>
 </head>
 <body>
   <div id="app"><p class="wait">Clearing the desk…</p></div>
   <noscript><main class="plain">${plain}</main></noscript>
-  <script type="module" src="/desk/js/main.js"></script>
+  <script type="module" src="/desk/js-${V}/main.js"></script>
 </body>
 </html>
 `;

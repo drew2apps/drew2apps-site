@@ -40,3 +40,7 @@ The Thoughts blog and the About page were taken down on 22 December 2026 (they a
 
 - `desk/js/ratios.js`: the remainder tests, and the 425 ratios they leave with how each one was ruled out. It comes from `docs/CENSUS_TABLE.md` in the Lean repo.
 - `desk/js/proof.js`: the playable proof for the ratio 4 to 3 (the curve, the 11-hour clock, the last check) and how the rest fell.
+
+## Updates show up right away
+
+Browsers keep code files for four hours, so the build puts the desk's JavaScript and CSS at a new address each time they change (`desk/js-<hash>/`, `desk/desk-<hash>.css`). Edit the files in `desk/` as usual.
