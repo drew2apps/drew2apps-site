@@ -56,7 +56,7 @@ export default function mount(root) {
       <label for="many">Slide to add stars<input id="many" type="range" min="2" max="45" step="1" value="6"></label><p class="count" role="status"></p></div>
       <figure class="loupe"><canvas></canvas><figcaption>One pebble, seen 10,000 times closer</figcaption></figure>
       <canvas class="strip" role="img" aria-label="Map of the chosen layout: big stars in white, copies of the galaxy in coral, pebbles ringed. Tap a pebble to look closer."></canvas>
-      <p class="out"><a href="https://doi.org/10.5281/zenodo.25311584">Read the paper</a><a href="https://github.com/drew2apps/maximal-shear-lenses">See the code and proofs</a><a href="/saturn/">Next: Saturn</a></p></section></div>`;
+      <p class="out"><a href="https://doi.org/10.5281/zenodo.25311584">Read the paper</a><a href="https://github.com/drew2apps/maximal-shear-lenses">See the code and proofs</a><a href="/hidden-star/">Next: a star in hiding</a></p></section></div>`;
   const $ = (q) => root.querySelector(q), holder = $('.holder'), marks = $('.marks'), pull = $('#pull'), big = $('#big');
   const s = stage(holder, { shadows: false, env: false });
   const U = { half_: { value: new THREE.Vector2(2, 2) }, src: { value: new THREE.Vector2() }, sh: { value: new THREE.Vector2() }, st: { value: [0, 1, 2].map(() => new THREE.Vector3()) }, n: { value: 2 }, g: { value: 0.5 }, size: { value: 0.13 }, time: { value: 0 } };

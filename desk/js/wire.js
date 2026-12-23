@@ -26,7 +26,7 @@ export default function mount(root) {
     <section class="w-true end"><h2>What it said</h2><p class="big">Constable Lenihan of Newport station will arrive at Birdhill by rail about seven pm today. Can you have car to meet him? Wire reply.</p>
       <p>It went to a station that had just lost its commander. District Inspector Harry Biggs had been shot dead two evenings before.</p>
       <p>This is one of five unread letter-code wires I solved from Michael Collins’s intelligence files. A sixth, from Gowna, was read first by the Cyphersolver project.</p><p>The real wire had three junk letters at each end, which I’ve left out here. The police also dropped letters to save money, so WIL and ARIVE are theirs.</p>
-      <p class="out"><a href="https://doi.org/10.5281/zenodo.25100936">Read the paper</a><a href="https://www.militaryarchives.ie/collections/online-collections/the-collins-papers">See the Collins Papers</a><a href="/magic-squares/">Next: nine squares</a></p></section></div>`;
+      <p class="out"><a href="https://doi.org/10.5281/zenodo.25100936">Read the paper</a><a href="https://www.militaryarchives.ie/collections/online-collections/the-collins-papers">See the Collins Papers</a><a href="/beggars-poem/">Next: a beggar’s poem</a></p></section></div>`;
   const $ = (q) => root.querySelector(q), holder = $('.holder'), kw = $('#kw'), foldR = $('#fold');
   const s = stage(holder, { alpha: true }), { scene } = s; s.renderer.setClearColor(0, 0);
   const cam = s.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -30, 60); cam.position.set(0, 14, 9.5); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();

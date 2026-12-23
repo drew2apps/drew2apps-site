@@ -1,5 +1,5 @@
 // Each idea is its own module: mount(root) builds the page. <html data-page="..."> says which one this is.
-const PAGES = { table: './hub.js', saturn: './saturn.js', lens: './lens.js', wire: './wire.js', magic: './magic.js' };
+const PAGES = { table: './hub.js', saturn: './saturn.js', lens: './lens.js', wire: './wire.js', magic: './magic.js', box: './box.js', dwarf: './dwarf.js', seal: './seal.js', agent: './agent.js', disk: './disk.js', ledger: './ledger.js', bowl: './bowl.js', ruler: './ruler.js', cable: './cable.js' };
 const app = document.getElementById('app'), name = document.documentElement.dataset.page;
 
 try {

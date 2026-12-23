@@ -36,6 +36,22 @@ Stampede moved to strobi.dev/stampede/ along with its Pages Function and D1 data
 
 The Thoughts blog and the About page were taken down on 22 December 2026 (they are in the git history; one unpublished draft is still in `content/posts/`).
 
+## The toy pages
+
+Each page is `desk/js/<name>.js`, with its own colours and typeface in `desk/css/<name>.css` (the four oldest pages are styled in `desk/desk.css`). Facts, names and numbers come from the paper each page links to.
+
+| Page | File | Where the data comes from |
+|---|---|---|
+| `/perfect-box/` | `box.js`, `floors.js` | `perfect-cuboid-census` repo: `base_census_100.jsonl`, `second_step_open_100.txt`, `peschmann_comparison.txt` |
+| `/hidden-star/` | `dwarf.js` | Zenodo 25200271, Table 2 (companion-kinematics fit). The path is computed from it and gives the paper's closest approach, 0.18 on 10 October 2018 |
+| `/code-198/` | `seal.js` | Zenodo 25199787, sections 2 and 3 |
+| `/agent-13/` | `agent.js` | Zenodo 25540854, sections 3 and 5.1 (the fifteen test points) |
+| `/cipher-wheel/` | `disk.js` | Zenodo 25199166. The 1895 cipher signs are rebuilt from the solved text; the 1877 ones are as sent |
+| `/war-ledgers/` | `ledger.js` | Zenodo 25199729 (v1.1 counts by year, v1.3 readings) |
+| `/beggars-poem/` | `bowl.js` | Zenodo 25199585, sections 2 to 5 |
+| `/lord-lyons/` | `ruler.js` | Zenodo 25311463, sections 3 and 4. Words in dark ink on the ruler are placed by spelling, so they are approximate |
+| `/one-cable/` | `cable.js` | Zenodo 25224729: the 85 groups and the best alignment against Castelnau's text |
+
 ## The magic squares proof
 
 - `desk/js/ratios.js`: the remainder tests, and the 425 ratios they leave with how each one was ruled out. It comes from `docs/CENSUS_TABLE.md` in the Lean repo.

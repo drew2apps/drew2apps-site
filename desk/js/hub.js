@@ -106,38 +106,24 @@ const make = {
 // in the order Drew took them up: name, question, size on the desk, address of its page (if it has one)
 const TOYS = [
   ['magic', 'Can nine squares make a magic square?', 1.12, '/magic-squares/'],
-  ['box', 'Is there a perfect box?', 0.95],
+  ['box', 'Is there a perfect box?', 0.95, '/perfect-box/'],
   ['lens', 'How many copies of one light can gravity make?', 1.12, '/gravity-lens/'],
-  ['dwarf', 'What bent the light in October 2018?', 0.95],
+  ['dwarf', 'What bent the light in October 2018?', 0.95, '/hidden-star/'],
   ['saturn', 'Why won’t Saturn give a straight answer?', 1.18, '/saturn/'],
-  ['seal', 'Who was code 198?', 0.95],
-  ['agent', 'Which books did Agent 13 use?', 0.98],
-  ['disk', 'How did Japan’s cabinet hide its telegrams?', 1],
-  ['ledger', 'What was in the War Department ledgers?', 1.02],
+  ['seal', 'Who was code 198?', 0.95, '/code-198/'],
+  ['agent', 'Which books did Agent 13 use?', 0.98, '/agent-13/'],
+  ['disk', 'How did Japan’s cabinet hide its telegrams?', 1, '/cipher-wheel/'],
+  ['ledger', 'What was in the War Department ledgers?', 1.02, '/war-ledgers/'],
   ['wire', 'What did the police wire say?', 1.12, '/police-telegram/'],
-  ['bowl', 'Why is a beggar’s poem in a cipher book?', 0.9],
-  ['ruler', 'What did the consul tell Lord Lyons?', 0.95],
-  ['cable', 'Can you rebuild a code from one cable?', 0.9],
+  ['bowl', 'Why is a beggar’s poem in a cipher book?', 0.9, '/beggars-poem/'],
+  ['ruler', 'What did the consul tell Lord Lyons?', 0.95, '/lord-lyons/'],
+  ['cable', 'Can you rebuild a code from one cable?', 0.9, '/one-cable/'],
 ];
-
-// toys that don't have a page yet lead to the paper or the code
-const MORE = {
-  agent: ['https://doi.org/10.5281/zenodo.25540854', 'Read the paper'],
-  disk: ['https://doi.org/10.5281/zenodo.25199166', 'Read the paper'],
-  box: ['https://github.com/drew2apps/perfect-cuboid-census', 'See the code and results'],
-  dwarf: ['https://doi.org/10.5281/zenodo.25200271', 'Read the paper'],
-  ledger: ['https://doi.org/10.5281/zenodo.25199729', 'Read the paper'],
-  cable: ['https://doi.org/10.5281/zenodo.25224729', 'Read the paper'],
-  seal: ['https://doi.org/10.5281/zenodo.25199787', 'Read the paper'],
-  ruler: ['https://doi.org/10.5281/zenodo.25311463', 'Read the paper'],
-  bowl: ['https://doi.org/10.5281/zenodo.25199585', 'Read the paper'],
-};
 
 export default function mount(root) {
   root.innerHTML = `<main class="hub"><header><h1>Drew’s Desk</h1></header>
-    <div class="tags">${TOYS.map(([id, q, , page]) => `<a href="${page || MORE[id][0]}" data-id="${id}"${page ? '' : ' data-soon'}>${q}</a>`).join('')}</div>
-    <p class="say" role="status" hidden></p></main>`;
-  const hub = root.querySelector('.hub'), head = root.querySelector('header'), say = root.querySelector('.say');
+    <div class="tags">${TOYS.map(([id, q, , page]) => `<a href="${page}" data-id="${id}">${q}</a>`).join('')}</div></main>`;
+  const hub = root.querySelector('.hub'), head = root.querySelector('header');
   const tags = Object.fromEntries([...root.querySelectorAll('.tags a')].map((a) => [a.dataset.id, a]));
   const s = stage(hub), { scene } = s;
   scene.background = new THREE.Color('#568391');
@@ -178,12 +164,8 @@ export default function mount(root) {
   // ---------- hands ----------
   const el = s.renderer.domElement, at = (e) => { const b = el.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
   const hit = (px, py) => { ray.setFromCamera({ x: px / s.w * 2 - 1, y: 1 - py / s.h * 2 }, cam); const h = ray.intersectObjects(toys.map((t) => t.g), true)[0]; return h ? toys[h.object.userData.toy] : null; };
-  let held = null, from = null, moved = 0, timer = 0;
-  const open = (t) => {
-    if (t.page) { location.href = t.page; return; }
-    t.hop = 1; say.hidden = false; const [url, what] = MORE[t.id]; say.innerHTML = `This one’s page is still in the works. <a href="${url}">${what}</a>`;
-    clearTimeout(timer); timer = setTimeout(() => { say.hidden = true; }, 9000);
-  };
+  let held = null, from = null, moved = 0;
+  const open = (t) => { location.href = t.page; };
   const down = (e) => { const [x, y] = at(e), t = hit(x, y); if (!t) return; held = t; moved = 0; const [wx, wz] = toTable(x, y); from = { dx: t.x - wx, dz: t.z - wz, x, y }; if (e.pointerType === 'mouse') { el.setPointerCapture(e.pointerId); e.preventDefault(); } };
   const move = (e) => {
     const [x, y] = at(e);
@@ -192,8 +174,6 @@ export default function mount(root) {
   };
   const up = (e) => { const t = held; held = null; el.style.cursor = ''; if (t && moved < 6 && e.type === 'pointerup') { const [x, y] = at(e); if (Math.hypot(x - from.x, y - from.y) < 9) open(t); } };
   el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-  const tagClick = (e) => { const a = e.target.closest('a[data-soon]'); if (a) { e.preventDefault(); open(toys.find((t) => t.id === a.dataset.id)); } };
-  root.querySelector('.tags').addEventListener('click', tagClick);
   const tagOver = (e) => { const a = e.target.closest?.('a[data-id]'); if (a) { const t = toys.find((o) => o.id === a.dataset.id); t.hop = Math.max(t.hop, 0.55); } };
   root.querySelector('.tags').addEventListener('pointerover', tagOver); root.querySelector('.tags').addEventListener('focusin', tagOver);
 
@@ -212,5 +192,5 @@ export default function mount(root) {
       tmp.set(t.x, 0, t.z + t.r * 0.86).project(cam); tags[t.id].style.transform = `translate(-50%,0) translate(${((tmp.x + 1) / 2 * s.w).toFixed(1)}px,${((1 - tmp.y) / 2 * s.h).toFixed(1)}px)`;
     }
   };
-  return () => { clearTimeout(timer); s.dispose(); };
+  return () => { s.dispose(); };
 }

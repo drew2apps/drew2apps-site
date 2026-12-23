@@ -1,6 +1,6 @@
 # drew2apps-site
 
-drew2apps.com: **Drew's Desk** (his research questions as 3D toys, one page each, in `desk/`). There is no About page, blog or footer: Drew wants just the desk. Read README.md first.
+drew2apps.com: **Drew's Desk** (his research questions as 3D toys, one page each, in `desk/`). All 13 toys have a page. There is no About page, blog or footer: Drew wants just the desk. Read README.md first.
 
 - The apps moved to strobi.dev (repo `strobi-site`) in Oct 2026. Don't add apps here; link to strobi.dev instead.
 - Keep EosLog and Strobi business content off this site.

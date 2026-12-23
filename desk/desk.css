@@ -30,7 +30,6 @@ button,input{font:inherit;color:inherit}
 .tags a{position:absolute;left:0;top:0;width:max-content;max-width:210px;padding:5px 8px;text-align:center;font-weight:700;font-size:19px;line-height:1.2;color:#fff;text-decoration:none;pointer-events:auto;text-wrap:balance}
 .tags a:hover,.tags a.on{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px}
 @media(max-width:560px){.tags a{max-width:165px;font-size:17px}}
-.say{position:fixed;z-index:9;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:14px 22px;background:#17130f;color:#fff;font-weight:600;border-radius:14px}
 
 /* Saturn: a studio model on a flat orange ground */
 [data-page=saturn] body{background:#e8491d;color:#fff4dd;font-family:Jost,Futura,Figtree,sans-serif;font-size:19px;font-weight:450}

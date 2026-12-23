@@ -83,7 +83,7 @@ export default function mount(root) {
       <div class="cols"><p>I pushed the gravity side as far as it would go. With every assumption stretched it reaches 0.2198, still short.</p><p>Then I built my own model of the wobble from the pull of the Sun, Jupiter and eight moons. It lands on the published value. On the way it turned up one wrong digit in the published tables.</p><p>Winds don’t fix it. Neither does the length of Saturn’s day, or Titan’s orbit. The gap is about 2.9 times the size of the error bar.</p></div></section>
     <section class="s-sure end"><h2>What would settle it</h2><p>Do the wobble fit again, and leave out one set of data each time. If one set is quietly bending the answer, that’s how you’d catch it.</p><p>I tried a shortcut, refitting the old ring measurements myself. It came out too loose to pick a side, so the puzzle is still open.</p>
       <p class="fine">The wobble measurement is R. A. Jacobson’s, from 2022.</p>
-      <p class="out"><a href="https://doi.org/10.5281/zenodo.25169166">Read the paper</a><a href="/police-telegram/">Next: crack a telegram</a></p></section>
+      <p class="out"><a href="https://doi.org/10.5281/zenodo.25169166">Read the paper</a><a href="/code-198/">Next: break a seal</a></p></section>
   </div>`;
   const $ = (q) => root.querySelector(q), holder = $('.holder'), sat = $('.sat');
   const s = stage(holder, { shadows: false, env: false, alpha: true }), { scene } = s;

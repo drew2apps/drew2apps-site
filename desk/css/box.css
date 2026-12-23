@@ -1,0 +1,20 @@
+/* Perfect box: a stick-and-hub building set on a clear day */
+@font-face{font-family:"Paytone One";src:url(../fonts/paytone.woff2) format("woff2");font-display:swap}
+body{background:#8fd0f5;color:#10243a;font-size:19px}
+.box h1,.box h2{font:400 clamp(44px,6.6vw,104px)/.94 "Paytone One",Figtree,sans-serif;letter-spacing:-.02em}
+.box h2{font-size:clamp(34px,4.6vw,70px);line-height:1;max-width:15em}
+.b-build{position:relative;min-height:max(100vh,720px);overflow:hidden;display:grid;grid-template-columns:minmax(0,25em) 1fr auto;grid-template-rows:auto 1fr auto;padding:92px max(20px,3.4vw) 34px;gap:20px 30px}
+.holder,.holder canvas{position:absolute;inset:0;width:100%;height:100%}.holder canvas{cursor:grab;touch-action:pan-y}
+.b-build>:not(.holder){position:relative;z-index:1}.b-build header{pointer-events:none}.b-build header p{margin-top:20px;font-weight:500}
+.dims{grid-area:2/1;align-self:end;display:flex;gap:10px;justify-self:start}.dims label{font-weight:700;font-size:16px}
+.dims input{display:block;width:6.1em;height:52px;margin-top:4px;padding:0 10px;border:0;background:#fff;font:400 22px "Paytone One",sans-serif;-moz-appearance:textfield}.dims input::-webkit-inner-spin-button{display:none}
+.b-tally{grid-area:1/3/3/4;align-self:end;width:19em;max-width:100%}.b-count{font-weight:700;min-height:4.6em}.b-count b{display:block;font:400 64px/1 "Paytone One",sans-serif}
+.b-tally ul{list-style:none;margin:8px 0 0;padding:0}.b-tally li{display:flex;justify-content:space-between;gap:16px;padding:4px 0;font-size:18px;font-weight:600}.b-tally li b{font:400 20px "Paytone One",sans-serif;font-variant-numeric:tabular-nums}.b-tally .bad b{color:#c3140b}
+.b-sets{grid-area:3/1/4/4;display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center}.b-sets button{min-height:44px;padding:0;border:0;background:none;font-weight:800;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;cursor:pointer}.b-sets [aria-pressed=true]{text-decoration-color:#e2261c}
+.b-sets .hunt-go,.b-use{min-height:52px;padding:0 24px;border:0;background:#e2261c;color:#fff;font-weight:800;text-decoration:none;cursor:pointer}.b-sets .hunt-go:hover,.b-use:hover{background:#10243a}
+.b-floors{background:#fff;padding:96px max(20px,3.4vw)}.b-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:36px clamp(28px,5vw,90px);margin-top:36px;align-items:end}.b-two p{margin-bottom:18px}.b-two a{color:inherit;text-underline-offset:4px}
+.b-key{list-style:none;padding:0;margin:30px 0 0;font-weight:600}.b-key li{display:flex;align-items:baseline;gap:12px;padding:5px 0}.b-key b{font:400 27px "Paytone One",sans-serif;min-width:2.6em;padding:2px 9px;text-align:right}.k1 b{background:#e9ad62}.k2 b{background:#2f86c4;color:#fff}.k3 b{background:#e2261c;color:#fff}
+.b-map canvas{width:100%;aspect-ratio:1.5;cursor:crosshair;touch-action:pan-y}
+.b-pick{display:flex;flex-wrap:wrap;gap:20px 44px;align-items:center;margin-top:44px}.b-pick svg{width:200px;height:200px}.b-say{max-width:24em;min-height:7.6em}.b-say b{display:block;font:400 clamp(28px,3vw,44px)/1.1 "Paytone One",sans-serif;margin-bottom:8px}
+.end{background:#568391;color:#fff;padding:100px max(20px,3.4vw) 110px}.end p{max-width:34em;margin-top:20px;font-size:21px}.end .out{max-width:none}
+@media(max-width:1180px){.b-build{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 330px auto auto auto;padding-top:84px}.dims,.b-tally,.b-sets{grid-area:auto}.b-build header{grid-row:1}.dims{grid-row:3;align-self:start}.b-tally{grid-row:5;width:100%}.b-sets{grid-row:4}.holder{top:300px!important;bottom:auto!important;height:420px!important}.holder canvas{height:100%}.dims input{width:100%}.b-count{min-height:0}}@media(max-width:900px){.b-two{grid-template-columns:minmax(0,1fr)}}
