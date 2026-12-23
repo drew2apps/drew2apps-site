@@ -1,7 +1,8 @@
 // Builds drew2apps.com into ./dist
 //  1. copies the static site (everything except build files) into dist/
 //  2. turns content/posts/*.md into the "Thoughts" blog: /blog/, /blog/<slug>/, /blog/feed.xml
-//  3. writes /sitemap.xml
+//  3. writes Drew's Desk: the home page and one page per idea (the code is in desk/)
+//  4. writes /sitemap.xml
 //
 // Posts are Markdown files with a small header, for example:
 //   ---
@@ -21,7 +22,7 @@ const ROOT = path.dirname(new URL(import.meta.url).pathname);
 const OUT = path.join(ROOT, "dist");
 const POSTS = path.join(ROOT, "content", "posts");
 const SITE = "https://drew2apps.com";
-const SKIP = new Set(["dist", "content", "functions", "node_modules", ".git", ".github", "build.mjs", "package.json", "package-lock.json", "README.md", ".gitignore", ".DS_Store"]);
+const SKIP = new Set(["dist", "content", "functions", "node_modules", ".git", ".github", "build.mjs", "package.json", "package-lock.json", "README.md", "CLAUDE.md", ".gitignore", ".DS_Store"]);
 
 // ---------- 1. static files ----------
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -68,19 +69,17 @@ const page = ({ title, description, url, body, type = "website" }) => `<!doctype
   <meta property="og:url" content="${SITE}${url}">
   <link rel="canonical" href="${SITE}${url}">
   <link rel="alternate" type="application/rss+xml" title="Drew's thoughts" href="/blog/feed.xml">
-  <meta name="theme-color" content="#fbf8f3" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#121016" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#568391">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/desk/fonts/bagel.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/desk/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/site.css">
 </head>
 <body>
   <header class="site-header">
     <div class="wrap">
-      <a class="logo" href="/" aria-label="drew2apps home">drew<span class="two">2</span>apps</a>
+      <a class="logo" href="/">Drew's Desk</a>
       <nav class="nav" aria-label="Main">
-        <a href="/#apps">Apps</a>
         <a href="/blog/" aria-current="page">Thoughts</a>
         <a href="/about/">About</a>
       </nav>
@@ -94,10 +93,9 @@ ${body}
   <footer class="site-footer">
     <div class="wrap">
       <span>© <span data-year>2026</span> Drew Carlson · Made in San Diego</span>
-      <span><a href="/#apps">Apps</a> · <a href="/blog/feed.xml">RSS</a> · <a href="/privacy/">Privacy</a> · <a href="mailto:drew@drew2apps.com">drew@drew2apps.com</a></span>
+      <span><a href="/blog/feed.xml">RSS</a> · <a href="/privacy/">Privacy</a> · <a href="mailto:drew@drew2apps.com">drew@drew2apps.com</a></span>
     </div>
   </footer>
-  <div class="rgb-bar" aria-hidden="true"><i style="background:var(--red)"></i><i style="background:var(--green)"></i><i style="background:var(--blue)"></i></div>
 
   <script src="/assets/js/site.js" defer></script>
 </body>
@@ -114,12 +112,11 @@ const listItem = (p) => `        <li>
 
 fs.mkdirSync(path.join(OUT, "blog"), { recursive: true });
 fs.writeFileSync(path.join(OUT, "blog", "index.html"), page({
-  title: "Thoughts · drew2apps",
+  title: "Thoughts | Drew's Desk",
   description: "Notes from Drew Carlson on what he's building, what he's learning, and whatever else is on his mind.",
   url: "/blog/",
   body: `    <section class="blog-hero">
       <div class="wrap narrow">
-        <div class="eyebrow"><span class="dots"><i style="background:var(--red)"></i><i style="background:var(--green)"></i><i style="background:var(--blue)"></i></span> Thoughts</div>
         <h1>Drew's thoughts</h1>
         <p class="lede">What I'm building, what I'm learning, and the occasional rant. <a href="/blog/feed.xml">RSS</a></p>
       </div>
@@ -136,7 +133,7 @@ posts.forEach((p, i) => {
   const dir = path.join(OUT, "blog", p.slug);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, "index.html"), page({
-    title: `${p.title} · drew2apps`,
+    title: `${p.title} | Drew's Desk`,
     description: p.description || p.title,
     url: `/blog/${p.slug}/`,
     type: "article",
@@ -181,8 +178,67 @@ ${posts.slice(0, 30).map((p) => `  <item>
 </rss>
 `);
 
-// ---------- 3. sitemap ----------
-const pages = ["/", "/about/", "/privacy/", "/blog/", ...posts.map((p) => `/blog/${p.slug}/`)];
+// ---------- 3. Drew's Desk ----------
+// To add an idea: write desk/js/<page>.js, add it to PAGES in desk/js/main.js and to TOYS in desk/js/hub.js, then list it here.
+const DOI = "https://doi.org/10.5281/zenodo.";
+const IDEAS = [
+  { page: "magic", url: "/magic-squares/", title: "Nine squares, one total", question: "Can nine squares make a magic square?", theme: "#ff7fb2",
+    text: "Make every row, column and diagonal add up to the same number, using nine different square numbers. Nobody ever has, and nobody has proved you can't. Stack the squares as towers, try your own nine numbers, and see the 425 places a perfect square could have been hiding.",
+    links: [["https://aixiv.online/abs/2612.02330", "Paper: edge ratios"], ["https://aixiv.online/abs/2612.00004", "Paper: rational curves"], ["https://aixiv.online/abs/2612.02329", "Paper: genus one"], ["https://github.com/drew2apps/magic-square-of-squares-lean", "Code and proofs"]] },
+  { page: "lens", url: "/gravity-lens/", title: "How many copies of one light can gravity make?", question: "How many copies of one light can gravity make?", theme: "#03282f",
+    text: "Gravity bends light, so one galaxy can show up in the sky many times over. Drag the stars, watch the galaxy split, and slide through record layouts of up to 45 stars and 224 copies.",
+    links: [[DOI + "25311584", "Read the paper"], ["https://github.com/drew2apps/maximal-shear-lenses", "Code and proofs"]] },
+  { page: "saturn", url: "/saturn/", title: "Saturn won't give a straight answer", question: "Why won't Saturn give a straight answer?", theme: "#e8491d",
+    text: "There are two good ways to ask what's inside Saturn, and they disagree. Tilt it, cut it open, move the weight around and see how far apart the answers are.",
+    links: [[DOI + "25169166", "Read the paper"]] },
+  { page: "wire", url: "/police-telegram/", title: "What did the police wire say?", question: "What did the police wire say?", theme: "#125c3c",
+    text: "In May 1921 the IRA copied a coded police telegram in Tipperary and couldn't read it. Try the keywords, fold the alphabet in half, and send your own message in the same cipher.",
+    links: [[DOI + "25100936", "Read the paper"], ["https://www.militaryarchives.ie/collections/online-collections/the-collins-papers", "The Collins Papers"]] },
+];
+const deskPage = ({ page, url, title, description, theme, plain }) => `<!doctype html>
+<html lang="en" data-page="${page}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(description)}">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(description)}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="${SITE}${url}">
+  <meta property="og:image" content="${SITE}/assets/og/${page}.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="${SITE}${url}">
+  <meta name="theme-color" content="${theme}">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/desk/fonts/bagel.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/desk/desk.css">
+  <script type="importmap">{"imports":{"three":"/desk/lib/three.module.js"}}</script>
+</head>
+<body>
+  <div id="app"><p class="wait">Clearing the desk…</p></div>
+  <noscript><main class="plain">${plain}</main></noscript>
+  <script type="module" src="/desk/js/main.js"></script>
+</body>
+</html>
+`;
+fs.writeFileSync(path.join(OUT, "index.html"), deskPage({
+  page: "table", url: "/", title: "Drew's Desk", theme: "#568391",
+  description: "Magic squares, Saturn, gravity lenses and coded telegrams: the questions Drew Carlson is working on, as toys you can pick up and play with.",
+  plain: `<h1>Drew's Desk</h1><ul>${IDEAS.map((i) => `<li><a href="${i.url}">${esc(i.question)}</a></li>`).join("")}</ul><p><a href="/about/">About Drew</a></p>`,
+}));
+for (const i of IDEAS) {
+  fs.mkdirSync(path.join(OUT, i.url), { recursive: true });
+  fs.writeFileSync(path.join(OUT, i.url, "index.html"), deskPage({
+    ...i, title: `${i.title} | Drew's Desk`, description: i.text,
+    plain: `<h1>${esc(i.title)}</h1><p>${esc(i.text)}</p><ul>${i.links.map(([u, t]) => `<li><a href="${u}">${esc(t)}</a></li>`).join("")}</ul><p><a href="/">Drew's Desk</a></p>`,
+  }));
+}
+
+// ---------- 4. sitemap ----------
+const pages = ["/", ...IDEAS.map((i) => i.url), "/about/", "/privacy/", "/blog/", ...posts.map((p) => `/blog/${p.slug}/`)];
 fs.writeFileSync(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages.map((u) => `  <url><loc>${SITE}${u}</loc></url>`).join("\n")}

@@ -1,19 +1,26 @@
 # drew2apps.com
 
-Small, colorful web apps by Drew Carlson, plus **Thoughts**, a simple blog.
+**Drew's Desk**: the questions Drew Carlson is working on, as 3D toys you can push around and open. Plus **Thoughts**, a simple blog, and an About page.
 
-The apps moved to strobi.dev in October 2026 (code in github.com/strobidev/strobi-site), and the home page links to them there:
+| Address | Page | Code |
+|---|---|---|
+| `/` | The desk | `desk/js/hub.js` |
+| `/magic-squares/` | Nine squares, one total | `desk/js/magic.js` |
+| `/gravity-lens/` | How many copies of one light can gravity make? | `desk/js/lens.js` |
+| `/saturn/` | Saturn won't give a straight answer | `desk/js/saturn.js` |
+| `/police-telegram/` | What did the police wire say? | `desk/js/wire.js` |
 
-- **[Trace Race](https://strobi.dev/trace-race/)**: a daily tracing race, one shape a day for everyone
-- **[RGB](https://strobi.dev/rgb/)**: mix colors with RGB, HSV, HSL, CMYK, hex or the color box
-- **[Tilery](https://strobi.dev/tilery/)**: 21 brain games on one grid (Colorize grew into it)
-- **[Drift](https://strobi.dev/drift/)**: an ambient color clock (formerly Transition)
+Toys without a page yet link to their paper (`MORE` in `desk/js/hub.js`). To add a page, follow the note above `IDEAS` in `build.mjs`.
 
-`_redirects` sends the old `/apps/...`, `/trace` and `/stampede` links to strobi.dev.
+- Drew Blue is `#568391`. Every page ends on it. Each page has its own colors and typeface.
+- 3D uses [three.js](https://threejs.org) (r188, minified, in `desk/lib/`). Fonts are self-hosted in `desk/fonts/`. Nothing loads from another site.
+- Link preview pictures are in `assets/og/`.
+
+The apps moved to strobi.dev in October 2026 (code in github.com/strobidev/strobi-site). `_redirects` sends the old `/apps/...`, `/trace` and `/stampede` links there.
 
 ## How it's built
 
-Plain HTML, CSS and JavaScript. No framework. `build.mjs` copies the site into `dist/` and turns the Markdown posts in `content/posts/` into the blog, an RSS feed and a sitemap.
+Plain HTML, CSS and JavaScript. No framework. `build.mjs` copies the site into `dist/`, writes the desk pages, and turns the Markdown posts in `content/posts/` into the blog, an RSS feed and a sitemap.
 
 ```sh
 npm install

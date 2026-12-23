@@ -1,5 +1,5 @@
 # Old Rails routes -> new site
-/projects          /#apps              301
+/projects          https://strobi.dev/  301
 /recipes           /                   301
 /tutorials         /                   301
 # The apps moved to strobi.dev in October 2026
