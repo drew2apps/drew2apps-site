@@ -136,10 +136,7 @@ const MORE = {
 export default function mount(root) {
   root.innerHTML = `<main class="hub"><header><h1>Drew’s Desk</h1></header>
     <div class="tags">${TOYS.map(([id, q, , page]) => `<a href="${page || MORE[id][0]}" data-id="${id}"${page ? '' : ' data-soon'}>${q}</a>`).join('')}</div>
-    <p class="say" role="status" hidden></p></main>
-    <footer class="hubfoot"><p>I’m Drew Carlson. I make small apps and, lately, this. I lead the work and write it with Claude, an AI model. Spot a mistake? <a href="mailto:drew@drew2apps.com">drew@drew2apps.com</a></p>
-      <nav aria-label="More"><span>My apps</span><a href="https://strobi.dev/trace-race/">Trace Race</a><a href="https://strobi.dev/rgb/">RGB</a><a href="https://strobi.dev/drift/">Drift</a><a href="https://strobi.dev/tilery/">Tilery</a></nav>
-      <nav aria-label="This site"><span>This site</span><a href="/about/">About me</a><a href="https://github.com/drew2apps">GitHub</a><a href="/privacy/">Privacy</a></nav></footer>`;
+    <p class="say" role="status" hidden></p></main>`;
   const hub = root.querySelector('.hub'), head = root.querySelector('header'), say = root.querySelector('.say');
   const tags = Object.fromEntries([...root.querySelectorAll('.tags a')].map((a) => [a.dataset.id, a]));
   const s = stage(hub), { scene } = s;

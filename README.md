@@ -1,6 +1,6 @@
 # drew2apps.com
 
-**Drew's Desk**: the questions Drew Carlson is working on, as 3D toys you can push around and open. Plus **Thoughts**, a simple blog, and an About page.
+**Drew's Desk**: the questions Drew Carlson is working on, as 3D toys you can push around and open. The only other pages are the 404 page and `/privacy/`, which nothing links to but the app store listings may.
 
 | Address | Page | Code |
 |---|---|---|
@@ -20,7 +20,7 @@ The apps moved to strobi.dev in October 2026 (code in github.com/strobidev/strob
 
 ## How it's built
 
-Plain HTML, CSS and JavaScript. No framework. `build.mjs` copies the site into `dist/`, writes the desk pages, and turns the Markdown posts in `content/posts/` into the blog, an RSS feed and a sitemap.
+Plain HTML, CSS and JavaScript. No framework. `build.mjs` copies the site into `dist/`, and writes the desk pages and a sitemap.
 
 ```sh
 npm install
@@ -34,19 +34,4 @@ Cloudflare Pages runs `npm run build` on every push to `main` and publishes `dis
 
 Stampede moved to strobi.dev/stampede/ along with its Pages Function and D1 database binding. drew2apps.com/stampede redirects there.
 
-## Writing a post
-
-Add a file to `content/posts/`, named like `2026-10-13-my-post-title.md`:
-
-```md
----
-title: My post title
-date: 2026-10-13
-description: One line for the post list and link previews.
-draft: true
----
-
-The post, in Markdown.
-```
-
-Remove `draft: true` (or set it to `false`) to publish. The part of the filename after the date becomes the URL: `drew2apps.com/blog/my-post-title/`.
+The Thoughts blog and the About page were taken down on 22 December 2026 (they are in the git history; one unpublished draft is still in `content/posts/`).

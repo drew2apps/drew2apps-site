@@ -20,5 +20,11 @@
 /trace/              https://strobi.dev/trace-race/        301
 /stampede            https://strobi.dev/stampede/          301
 /stampede/           https://strobi.dev/stampede/          301
+# pages taken down in December 2026
+/about               /                   302
+/about/              /                   302
+/blog                /                   302
+/blog/               /                   302
 # splat rules last
+/blog/*              /                   302
 /recipes/*         /                   301
