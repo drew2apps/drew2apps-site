@@ -35,3 +35,8 @@ Cloudflare Pages runs `npm run build` on every push to `main` and publishes `dis
 Stampede moved to strobi.dev/stampede/ along with its Pages Function and D1 database binding. drew2apps.com/stampede redirects there.
 
 The Thoughts blog and the About page were taken down on 22 December 2026 (they are in the git history; one unpublished draft is still in `content/posts/`).
+
+## The magic squares proof
+
+- `desk/js/ratios.js`: the remainder tests, and the 425 ratios they leave with how each one was ruled out. It comes from `docs/CENSUS_TABLE.md` in the Lean repo.
+- `desk/js/proof.js`: the playable proof for the ratio 4 to 3 (the curve, the 11-hour clock, the last check) and how the rest fell.

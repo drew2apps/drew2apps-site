@@ -27,7 +27,7 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const DOI = "https://doi.org/10.5281/zenodo.";
 const IDEAS = [
   { page: "magic", url: "/magic-squares/", title: "Nine squares, one total", question: "Can nine squares make a magic square?", theme: "#ff7fb2",
-    text: "Make every row, column and diagonal add up to the same number, using nine different square numbers. Nobody ever has, and nobody has proved you can't. Stack the squares as towers, try your own nine numbers, and see the 425 places a perfect square could have been hiding.",
+    text: "Make every row, column and diagonal add up to the same number, using nine different square numbers. Nobody ever has, and nobody has proved you can't. Stack the squares as towers, try your own nine numbers, watch 304,191 possible ratios get tested down to 425, and play through the proof that rules one of them out.",
     links: [["https://aixiv.online/abs/2612.02330", "Paper: edge ratios"], ["https://aixiv.online/abs/2612.00004", "Paper: rational curves"], ["https://aixiv.online/abs/2612.02329", "Paper: genus one"], ["https://github.com/drew2apps/magic-square-of-squares-lean", "Code and proofs"]] },
   { page: "lens", url: "/gravity-lens/", title: "How many copies of one light can gravity make?", question: "How many copies of one light can gravity make?", theme: "#03282f",
     text: "Gravity bends light, so one galaxy can show up in the sky many times over. Drag the stars, watch the galaxy split, and slide through record layouts of up to 45 stars and 224 copies.",
