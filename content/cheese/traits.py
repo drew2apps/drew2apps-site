@@ -38,9 +38,26 @@ HOME={'monterey-jack':'United States','brunost':'Norway','quark':'Germany','pane
 STARS='brie-de-meaux camembert-de-normandie stilton roquefort gorgonzola emmental le-gruyere-aop comte parmesan cheddar gouda edam manchego mozzarella-di-bufala burrata feta halloumi epoisses-de-bourgogne livarot limburger munster taleggio reblochon morbier tete-de-moine valencay sainte-maure-de-touraine-aoc humboldt-fog neufchatel crottin-de-chavignol brillat-savarin mimolette-boule-de-lille cornish-yarg banon pecorino-romano provolone grana-padano red-leicester wensleydale monterey-jack brunost ricotta fresh-ricotta cottage-cheese mascarpone cream-cheese paneer cabrales danablu-danish-blue serra-da-estrela idiazabal mahon tetilla asiago fontina-val-daosta cantal beaufort raclette-du-valais casu-marzu milbenkase babybel jarlsberg cotija oaxaca queso-fresco-adobera appenzeller pont-leveque saint-nectaire american-cheese boursin leyden caciocavallo scamorza tomme-de-savoie pouligny-saint-pierre chaource swiss danbo canastra-cheese graviera bryndza chhurpi'.split()
 # shortest ripening the rules for each name allow, in days
 AGE={'parmesan':(365,0),'cravero-parmigiano-reggiano':(365,0),'zanetti-parmigiano-reggiano':(365,0),'grana-padano':(270,0),'zanetti-grana-padano':(270,0),'comte':(120,0),'le-gruyere-aop':(150,0),'emmental':(120,0),'roquefort':(90,0),'stilton':(63,0),'reblochon':(18,35),'camembert-de-normandie':(21,0),'brie-de-meaux':(28,56),'epoisses-de-bourgogne':(28,0),'livarot':(21,0),'taleggio':(35,0),'pecorino-romano':(150,0),'manchego':(30,730),'cabrales':(60,0),'fontina-val-daosta':(80,0),'gorgonzola':(50,0),'feta':(60,0),'salers':(90,0),'idiazabal':(60,0),'beaufort':(150,0),'montasio':(60,0),'cantal':(30,0),'gouda':(28,0),'cheddar':(90,0)}
+AGE.update({'brillat-savarin':(5,14),'livarot':(35,0),'manchego':(30,730),'neufchatel':(10,0),'provolone':(10,240),'stilton':(42,84),'tetilla':(8,0),'wensleydale':(14,365),'chhurpi':(10,15)})
 AGE={k:(a,b or -1) for k,(a,b) in AGE.items()}  # -1: this long or longer
 FOLDED={k:v for k,v in {'ball':r'\bballs?\b|spher','pyramid':r'pyramid','log':r'\blogs?\b|log[- ]shaped|\bb[uû]che\b','drum':r'\bdrums?\b|truckle|\bcylind(?:er|rical)\b','wheel':r'\bwheels?\b|\bdis[ck]s?\b|millstone','heart':r'heart[- ]shaped|shape of (?:a|the) heart','square':r'square[- ]shap|\ba square\b|shaped (?:in )?squares|square (?:cheese|form)','block':r'\bblocks?\b|rectang|brick[- ]shaped|loaf[- ]shaped|\bin bricks','pear':r'pear[- ]shaped|gourd','cone':r'cone[- ]|conical'}.items()}
 ALSO={'brunost':'Gudbrandsdalsost, gjetost','parmesan':'Parmigiano','brie-de-meaux':'','feta':'fetta','monterey-jack':'Jack'}  # other names the listing leaves out
+# Listing mistakes, corrected from each cheese's own specification or maker (checked December 2026). 'raw or pasteurised' means both are sold.
+FIX={
+ 'brie':dict(milk="cow's, pasteurized or unpasteurized"),'camembert':dict(milk="cow's, pasteurized"),
+ 'brillat-savarin':dict(type='soft',region="Burgundy, with parts of Aube and Seine-et-Marne"),
+ 'brunost':dict(rind=''),'burrata':dict(milk="cow's",rind=''),
+ 'chhurpi':dict(milk="cow's, yak",region='The Himalayas'),
+ 'feta':dict(region='Macedonia, Thrace, Epirus, Thessaly, Central Greece, the Peloponnese and Lesbos'),
+ 'halloumi':dict(region='All of Cyprus'),
+ 'milbenkase':dict(type='hard',rind='mite-ripened'),
+ 'neufchatel':dict(type='soft',texture='soft, smooth, creamy'),
+ 'pecorino-romano':dict(milk="sheep's",region='Lazio, Sardinia and Grosseto in Tuscany'),
+ 'red-leicester':dict(milk="cow's, pasteurized"),'manchego':dict(milk="sheep's, pasteurized or unpasteurized"),
+ 'taleggio':dict(region='Lombardy, with parts of Piedmont and Treviso'),
+ 'tete-de-moine':dict(region='Bernese Jura and the Canton of Jura'),
+ 'wensleydale':dict(milk="cow's"),
+}
 # taste words the listing leaves blank or only says in its text
 FILL={'emmental':dict(flavour='fruity, nutty, sweet',texture='firm, open, springy',aroma='sweet, grassy'),'casu-marzu':dict(flavour='strong, spicy',texture='runny'),'sainte-maure-de-touraine-aoc':dict(flavour='nutty, tangy',aroma='goaty'),'serra-da-estrela':dict(flavour='buttery, tangy',texture='creamy, runny'),'tete-de-moine':dict(flavour='nutty, spicy',texture='firm, compact',aroma='strong'),'graviera':dict(flavour='nutty, sweet',texture='firm, oily'),'canastra-cheese':dict(texture='firm')}
 def shape_from(name,text):

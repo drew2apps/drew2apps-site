@@ -112,6 +112,7 @@ def combo(ks,x,ps):
     if k not in ci: ci[k]=len(combos); combos.append([' '.join(ks),x,[pid(p) for p in ps]])
     return ci[k]
 def words(x): return ', '.join(w.strip() for w in re.split(', | and ',x) if w.strip())
+def short(s): return s if len(s)<=95 else ', '.join(s[:80].split(', ')[:-1])+' and others'
 SYNDROP=re.compile(r'lactose|soy|gluten',re.I)
 def alias(r):
     o=[]
@@ -149,7 +150,7 @@ def cid(c):
     return cidx[c]
 rowsout=[];cnt=Counter();st=Counter()
 for s,r in sorted(rows.items(),key=lambda kv:fold(kv[1]['name'])):
-    r.update({a:b for a,b in T.FILL.get(s,{}).items() if not r[a] or s=='casu-marzu'}); k=kind(r); home=T.HOME.get(s); mk=sum(1<<i for i,(n,p) in enumerate(MILK) if re.search(p,r['milk'].lower())); 
+    r.update(T.FIX.get(s,{})); r.update({a:b for a,b in T.FILL.get(s,{}).items() if not r[a] or s=='casu-marzu'}); k=kind(r); home=T.HOME.get(s); mk=sum(1<<i for i,(n,p) in enumerate(MILK) if re.search(p,r['milk'].lower())); 
     if k=='Made from plants': mk=32
     cs=countries(r['country'])
     if home: cs=[home]+[c for c in cs if c!=home]
@@ -167,7 +168,7 @@ for s,r in sorted(rows.items(),key=lambda kv:fold(kv[1]['name'])):
         m,src=typical(r,k); status,co=(1,combo(m,'',src)) if m else (0,-1)
     typ=', '.join(x for x in r['type'].split(', ') if x not in('artisan','blue-veined','brined','whey','processed') )
     sh,size,skin,ins,pat,ex,bit,wrap,lo,hi,star=traits(r,k)
-    rowsout.append([r['name'],s if s[0]!='+' else '',mk,[cid(c) for c in cs],K[k],status,co,raw,typ,r['rind'],words(r['texture']),words(r['colour']),words(r['flavour']),words(r['aroma']),r['region'][:60] if r['region']!='Lombardy' or 'Italy' in cs else '',alias(r),[sh,size,skin,ins,pat,ex],bit,wrap,lo,hi,star])
+    rowsout.append([r['name'],s if s[0]!='+' else '',mk,[cid(c) for c in cs],K[k],status,co,raw,typ,r['rind'],words(r['texture']),words(r['colour']),words(r['flavour']),words(r['aroma']),short(r['region']) if r['region']!='Lombardy' or 'Italy' in cs else '',alias(r),[sh,size,skin,ins,pat,ex],bit,wrap,lo,hi,star])
     cnt[k]+=1; st[status]+=1
 print(len(rowsout),cnt,st,'unused docs',list(doc)); print('combos',len(combos),'papers',len(papers),'countries',len(clist))
 print('no area',[c for c in clist if c not in AREA]); print('no milk',sum(1 for r in rowsout if r[2]==0),'no country',sum(1 for r in rowsout if not r[3]))

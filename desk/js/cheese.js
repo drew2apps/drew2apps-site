@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { stage, home, clamp, mix, ease, calm } from './kit.js';
-import { shapes, cheeseMaterial, dress, facing } from './cheeseform.js';
+import { SHEET, CELL } from './cheesepics.js';
 import { KINDS, PAPERS } from './cheesedata.js';
 import { CAST, GROUPS, icon } from './cheesecast.js';
 import { C, byId, hash, esc, words, num, milkOf, milkShort, landOf, landShort, ageOf, tasteOf, search, soft, overlap, BUGS, VERSUS, bugSlug, pct, FINDER } from './cheesebook.js';
@@ -78,21 +78,19 @@ export default function mount(root) {
   // ---------- the board ----------
   const view = $('.c-view'), board = $('.c-board'), plates = $('.c-plates'), heads = $('.c-heads'), s = stage(board, { alpha: true }), { scene } = s;
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -200, 400), TILT = 0.94, SIN = Math.sin(TILT); cam.position.set(0, SIN * 40, Math.cos(TILT) * 40); cam.lookAt(0, 0, 0);
-  s.renderer.shadowMap.autoUpdate = false; scene.environmentIntensity = 0.32;
-  const sun = new THREE.DirectionalLight('#fff0d2', 2.15); sun.position.set(-14, 26, 9); sun.castShadow = true; sun.shadow.normalBias = 0.03; sun.shadow.bias = -0.0008; sun.shadow.radius = 3;
-  scene.add(sun, sun.target, new THREE.HemisphereLight('#ffffff', '#6a3a4a', 0.6));
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.ShadowMaterial({ color: '#1a0410', opacity: 0.5 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-  const mat = cheeseMaterial(), geos = shapes(), byShape = geos.map((_, k) => C.filter((c) => c.shape === k).sort(best)); // best-known first, so a phone can stop drawing early
-  const crowd = geos.map((g, k) => { const o = dress(g, byShape[k], mat); o.castShadow = o.receiveShadow = true; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); byShape[k].forEach((c, n) => { c.mesh = o; c.n = n; }); scene.add(o); return o; });
-  C.forEach((c) => { Object.assign(c, { on: false, x: 0, z: 0, fx: 0, fz: 0, tx: 0, tz: 0, t: 1, wait: 0, big: 0.01, lift: 0, own: 0.72 + 0.36 * c.look.size, yaw: facing(c.shape, ((c.h >> 5) % 100) / 100) }); });
+  // every cheese is a small picture cut from one sheet, standing up to face you. Drawn from the back row to the front.
+  const sheet = new THREE.TextureLoader().load('/assets/cheese/sheet.webp', () => wake(0.3)); sheet.colorSpace = THREE.SRGBColorSpace; sheet.anisotropy = 4;
+  const geo = new THREE.PlaneGeometry(1.32, 0.99), cell = new THREE.InstancedBufferAttribute(new Float32Array(C.length), 1), mat = new THREE.MeshBasicMaterial({ map: sheet, transparent: true, depthTest: false, depthWrite: false });
+  geo.translate(0, 0.1, 0); geo.setAttribute('cell', cell);
+  mat.onBeforeCompile = (p) => { p.vertexShader = p.vertexShader.replace('#include <common>', '#include <common>\nattribute float cell;').replace('#include <uv_vertex>', `#include <uv_vertex>\nvMapUv=vec2((mod(cell,${SHEET[0]}.)+mix(.012,.988,uv.x))/${SHEET[0]}.,1.-(floor(cell/${SHEET[0]}.)+mix(.988,.012,uv.y))/${SHEET[1]}.);`); };
+  const crowd = new THREE.InstancedMesh(geo, mat, C.length), line = C.slice(); crowd.frustumCulled = false; crowd.instanceMatrix.setUsage(THREE.DynamicDrawUsage); cell.setUsage(THREE.DynamicDrawUsage); scene.add(crowd);
+  C.forEach((c) => { Object.assign(c, { on: false, x: 0, z: 0, fx: 0, fz: 0, tx: 0, tz: 0, t: 1, wait: 0, big: 0.01, lift: 0, own: 0.72 + 0.36 * c.look.size }); });
 
   let laid = 0, sort = 'kind', unit = 32, W = 1, H = 1, busy = 0, hover = null, chosen = null, near1 = null, last = null, first = true, rects = [], few = false;
   const wake = (sec = 0.1) => { busy = Math.max(busy, performance.now() + sec * 1000); s.camera = cam; };
   const fit = (w) => {
     s.w = w; s.h = H; s.renderer.setPixelRatio(Math.min(devicePixelRatio, w * H > 1.6e6 ? 1.5 : 2)); s.renderer.setSize(w, H, false);
     Object.assign(cam, { left: -w / 2 / unit, right: w / 2 / unit, top: H / 2 / unit, bottom: -H / 2 / unit }); cam.updateProjectionMatrix();
-    const e = Math.max(w / 2 / unit, H / 2 / unit) + 3; Object.assign(sun.shadow.camera, { left: -e, right: e, top: e, bottom: -e, near: -80, far: 140 }); sun.shadow.camera.updateProjectionMatrix();
-    const sm = few ? 2048 : 4096; if (sun.shadow.mapSize.x !== sm) { sun.shadow.mapSize.set(sm, sm); sun.shadow.map?.dispose(); sun.shadow.map = null; }
     last = { w, H, unit };
   };
   // The DNA view: the tested cheeses fly to their places on the map, big enough to tell apart, and the rest step out.
@@ -140,21 +138,20 @@ export default function mount(root) {
     fit(w); first = false; wake(3);
   };
   const vat = mountVat(root, { pics, open: (c) => open(c), lit: (c) => { if (c !== near1) { near1 = c; wake(0.5); } }, changed: (h) => { if (!stack.length) history.replaceState(history.state, '', location.pathname + '#' + h); } });
-  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), Z = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+  const M = new THREE.Matrix4(), P = new THREE.Vector3(), Z = new THREE.Vector3();
   s.onSize = () => { const w = board.clientWidth; if (w < 50) return; if (Math.abs(w - laid) > 1) { laid = w; place(); } else if (H > 1) s.renderer.setSize(W, H, false); wake(0.3); };
   s.onFrame = (dt) => {
     let moving = false; const span = 0.75;
-    for (const o of crowd) o.count = 0;
     for (const c of C) {
-      if (!c.on) { c.mesh.setMatrixAt(c.n, M.makeScale(0, 0, 0)); continue; }
-      c.mesh.count = Math.max(c.mesh.count, c.n + 1); let up = 0;
-      if (c.t < 1) { if (c.wait > 0) c.wait -= dt; else c.t = Math.min(1, c.t + dt / span); const e = ease(c.t); c.x = mix(c.fx, c.tx, e); c.z = mix(c.fz, c.tz, e); up = c.drop ? (1 - c.t * c.t) * 14 : Math.sin(c.t * Math.PI) * 2.6; moving = true; if (c.t === 1) c.drop = 0; }
-      const on = c === hover || c === chosen || c === near1, want = on ? 1.55 : 1, k = calm.matches ? 1 : 1 - Math.exp(-dt * 11);
+      c.up = 0; if (!c.on) continue;
+      if (c.t < 1) { if (c.wait > 0) c.wait -= dt; else c.t = Math.min(1, c.t + dt / span); const e = ease(c.t); c.x = mix(c.fx, c.tx, e); c.z = mix(c.fz, c.tz, e); c.up = c.drop ? (1 - c.t * c.t) * 14 : Math.sin(c.t * Math.PI) * 2.6; moving = true; if (c.t === 1) c.drop = 0; }
+      const on = c === hover || c === chosen || c === near1, want = on ? 1.75 : 1, k = calm.matches ? 1 : 1 - Math.exp(-dt * 11);
       if (Math.abs(want - c.big) > 0.004) { c.big = mix(c.big, want, k); moving = true; } else c.big = want;
-      const lift = on ? 0.6 : 0; if (Math.abs(lift - c.lift) > 0.004) { c.lift = mix(c.lift, lift, k); moving = true; } else c.lift = lift;
-      P.set(c.x, up + c.lift, c.z); Q.setFromAxisAngle(UP, c.yaw + up * 0.5); Z.setScalar(Math.max(0.001, c.big * c.own * (c.drop && c.wait > 0 ? 0.001 : 1))); c.mesh.setMatrixAt(c.n, M.compose(P, Q, Z));
+      const lift = on ? 0.35 : 0; if (Math.abs(lift - c.lift) > 0.004) { c.lift = mix(c.lift, lift, k); moving = true; } else c.lift = lift;
     }
-    for (const o of crowd) o.instanceMatrix.needsUpdate = true; s.renderer.shadowMap.needsUpdate = true;
+    const front = (c) => c.z + c.big * 99 * (c === hover || c === chosen || c === near1); line.sort((a, b) => front(a) - front(b)); let n = 0;
+    for (const c of line) { if (!c.on || (c.drop && c.wait > 0)) continue; P.set(c.x, c.up + c.lift, c.z); Z.setScalar(Math.max(0.001, c.big * c.own)); cell.array[n] = CELL[c.i]; crowd.setMatrixAt(n++, M.compose(P, cam.quaternion, Z)); }
+    crowd.count = n; crowd.instanceMatrix.needsUpdate = cell.needsUpdate = true;
     if (!moving && performance.now() > busy) queueMicrotask(() => { s.camera = null; }); // nothing is moving, so stop drawing
   };
 

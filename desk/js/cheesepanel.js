@@ -1,9 +1,10 @@
 // One cheese, cut open: what sets it apart, who lives in it, and the zoom. And two cheeses side by side.
 import { KINDS, COUNTRIES, PAPERS, SETS } from './cheesedata.js';
 import { CAST, icon } from './cheesecast.js';
-import { dive } from './cheesedive.js';
+import { dive, STEP } from './cheesedive.js';
+import { full } from './cheesepic.js';
 import { PAIRS } from './cheesenotes.js';
-import { C, byId, esc, words, num, milks, landShort, ageText, apart, like, search, soft, twins, tested as closestTested, overlap, testNote, pct } from './cheesebook.js';
+import { C, byId, esc, words, num, milks, landShort, ageText, apart, like, search, soft, twins, tested as closestTested, overlap, testNote, pct, sizeOf } from './cheesebook.js';
 
 const link = (d) => (d.startsWith('http') ? d : 'https://doi.org/' + d);
 const chips = (list, other) => list.map((w) => `<li${other && !other.includes(w) ? ' class="only"' : ''}>${esc(w)}</li>`).join('');
@@ -13,25 +14,26 @@ const crowdLine = (c) => { const [v, o] = twins(c, 1)[0]; return `<p class="c-tw
 export const partner = (c) => { const p = PAIRS.find((q) => q[0] === c.id || q[1] === c.id); return p ? byId.get(p[0] === c.id ? p[1] : p[0]) : like(c)[0]; };
 
 export const panelHtml = `<aside class="c-panel" role="dialog" aria-labelledby="c-title" hidden><button type="button" class="c-shut" aria-label="Close">×</button><div class="c-big"></div>
-  <div class="c-zoom"><input type="range" id="c-deep" min="0" max="1" step="0.01" value="0" aria-label="Look closer"><p aria-hidden="true"><button type="button" data-deep="0" tabindex="-1">Whole</button><button type="button" data-deep="0.5" tabindex="-1">The cut</button><button type="button" data-deep="1" tabindex="-1">Who’s in it</button></p></div>
+  <div class="c-zoom"><input type="range" id="c-deep" min="0" max="1" step="0.01" value="0" aria-label="Look closer"><p aria-hidden="true"><button type="button" data-deep="${STEP.whole}" tabindex="-1">Whole</button><button type="button" data-deep="${STEP.cut}" tabindex="-1">Cut open</button><button type="button" data-deep="${STEP.close}" tabindex="-1">Close up</button><button type="button" data-deep="${STEP.tiny}" tabindex="-1">Who’s in it</button></p></div>
   <div class="c-info" tabindex="-1"></div></aside>
   <div class="c-vs" role="dialog" aria-label="Two cheeses side by side" hidden><button type="button" class="c-shut" aria-label="Close">×</button><div class="v-in" tabindex="-1"></div></div>`;
 
 export function mountPanel(root, { keyed, pics, open, compare, lucky, find, vat }) {
   const $ = (q) => root.querySelector(q), panel = $('.c-panel'), info = $('.c-info'), deep = $('#c-deep'), vs = $('.c-vs'), vin = $('.v-in'); let big = null, now = null;
-  const go = (x) => { deep.value = x; big?.to(+x); $('.c-zoom').querySelectorAll('button').forEach((b) => b.classList.toggle('on', Math.abs(b.dataset.deep - x) < 0.26)); };
+  const go = (x) => { deep.value = x; big?.to(+x); $('.c-zoom').querySelectorAll('button').forEach((b) => b.classList.toggle('on', Math.abs(b.dataset.deep - x) < 0.17)); };
   deep.addEventListener('input', () => go(deep.value));
   $('.c-zoom').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { const x = +b.dataset.deep, a = +deep.value; const t0 = performance.now(); const step = (n) => { const t = Math.min(1, (n - t0) / 900); go(a + (x - a) * t); if (t < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); } });
 
   function show(c) {
     now = c; const milk = milks(c), age = ageText(c), sets = apart(c), mate = partner(c), tested = c.dna ? c : closestTested(c), set = c.set < 0 ? null : SETS[c.set];
     const line = [c.milk === 32 ? 'Made from nuts or other plants, no milk' : milk.length ? `${c.raw === 2 ? 'Raw ' : ''}${words(milk.join(', '))} milk`.replace(/^./, (x) => x.toUpperCase()) : '', from(c)].filter(Boolean).join('. ');
-    const facts = [['Type', [KINDS[c.kind], c.type].filter(Boolean).join(', ').toLowerCase()], ['Age', age], ['Rind', c.rind], ['Also called', c.alias]].filter((f) => f[1]);
+    const facts = [['Size', sizeOf(c)], ['Type', [KINDS[c.kind], c.type].filter(Boolean).join(', ').toLowerCase()], ['Age', age], ['Rind', c.rind], ['Also called', c.alias]].filter((f) => f[1]);
     const why = c.found === 2 ? '' : c.found === 1 ? `<p>We haven’t found a study of ${esc(c.name)} itself. These are the ones usually found in cheeses made this way.</p>` : /^(11|12)$/.test(c.kind) ? '<p>Fresh cheeses get eaten before much can move in, and we haven’t found a study of this one.</p>' : '<p>We haven’t found a study of this one.</p>';
     const says = [['Tastes', c.flavour], ['Feels', c.texture], ['Smells', c.aroma]].filter((x) => x[1].length);
     info.innerHTML = `<h2 id="c-title">${esc(c.name)}</h2><p class="c-made">${esc(line)}</p>
       ${c.note ? `<p class="c-note">${esc(c.note)}</p>` : ''}
       ${sets.length ? `<h3>What sets it apart</h3><ul class="c-apart">${sets.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : c.note ? '' : `<p class="c-note">On paper it’s hard to tell from ${esc(like(c)[0].name)}.</p>`}
+      ${full(c) ? '' : '<p class="c-drawn">The picture shows its type, drawn from the shape, rind and colour listed for it.</p>'}
       <dl class="c-says">${says.map(([a, l]) => `<div><dt>${a}</dt><dd><ul>${chips(l)}</ul></dd></div>`).join('')}</dl>
       <p class="c-like"><button type="button" data-vs="${mate.i}">Compare with ${esc(mate.name)}</button></p>
       <h3>${c.found === 2 ? 'Found living in it' : c.found === 1 ? 'Probably living in it' : 'Who lives here?'}</h3>${why}
@@ -44,7 +46,7 @@ export function mountPanel(root, { keyed, pics, open, compare, lucky, find, vat 
       <dl>${facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
       <h3>Try next</h3><p class="c-like">${like(c).map((o) => `<button type="button" data-c="${o.i}">${esc(o.name)}</button>`).join('')}<button type="button" data-luck>Surprise me</button></p>
       ${c.slug ? `<p class="c-src"><a href="https://www.cheese.com/${c.slug}/">${esc(c.name)} on cheese.com</a></p>` : ''}`;
-    panel.hidden = false; if (!big) big = dive($('.c-big')); big.show(c); deep.max = c.live.length ? 1 : 0.55; $('[data-deep="1"]').hidden = !c.live.length; go(0); panel.scrollTop = 0; info.focus({ preventScroll: true });
+    panel.hidden = false; if (!big) big = dive($('.c-big')); big.show(c); const own = full(c); deep.min = own ? 0 : STEP.cut; deep.max = c.live.length ? 1 : STEP.close; $(`[data-deep="${STEP.tiny}"]`).hidden = !c.live.length; $(`[data-deep="${STEP.whole}"]`).hidden = !own; $(`[data-deep="${STEP.close}"]`).hidden = !own && c.live.length > 0; go(STEP.cut); panel.scrollTop = 0; info.focus({ preventScroll: true });
   }
   info.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;

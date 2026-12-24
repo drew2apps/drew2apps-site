@@ -2,6 +2,7 @@
 import { KINDS, COUNTRIES, AREAS, SETS, ROWS } from './cheesedata.js';
 import { NOTES } from './cheesenotes.js';
 import { looks } from './cheeselook.js';
+import { SIZE } from './cheesesize.js';
 import { CAST } from './cheesecast.js';
 import { DNA, SPECIES } from './cheesedna.js';
 
@@ -123,3 +124,12 @@ export function search(text) {
 }
 // lets the long names break where a reader would
 export const soft = (s) => s.replace(/(?<=[a-z])(bacillus|bacterium|coccus|bacter|opsis|myces|genococcus)/g, '&shy;$1');
+
+// "14 in across and 3 in tall, about 6.5 lb (36.5 by 2.7 cm, 2.9 kg)"
+const inch = (cm) => { const v = cm / 2.54; return v < 3 ? String(Math.round(v * 4) / 4).replace(/^0?\.25$/, '¼').replace(/^0?\.5$/, '½').replace(/^0?\.75$/, '¾').replace('.25', '¼').replace('.5', '½').replace('.75', '¾').replace(/^0$/, '⅛') : String(Math.round(v)); };
+const heavy = (kg) => { const oz = kg * 35.274; return oz < 1.5 ? '' : oz < 15 ? `${Math.round(oz)} oz` : `${kg * 2.2046 < 10 ? +(kg * 2.2046).toFixed(1) : Math.round(kg * 2.2046)} lb`; };
+export function sizeOf(c) {
+  const z = SIZE[c.id]; if (!z) return ''; const [d, kg, sure, form] = z, n = (v) => +v.toFixed(1), w = heavy(kg), flat = d.length === 3;
+  const main = flat ? `${inch(d[0])} by ${inch(d[1])} in and ${inch(d[2])} in tall` : form === 'log' ? `${inch(d[0])} in long and ${inch(d[1])} in thick` : `${inch(d[0])} in across and ${inch(d[1])} in tall`;
+  return `${sure ? '' : 'Roughly '}${main}${w ? `, about ${w}` : ''} (${d.map(n).join(' by ')} cm${kg >= 0.05 ? `, ${kg < 1 ? `${Math.round(kg * 1000)} g` : `${n(kg)} kg`}` : ''})`;
+}
