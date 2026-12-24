@@ -1,11 +1,12 @@
 # Builds desk/js/cheesedata.js.  DATA=<folder> python3 emit.py ../../desk/js/cheesedata.js
 # DATA needs dmi.json (the table in github.com/dmi3kno/cheese, MIT), cheeses.csv (TidyTuesday 2024-06-04)
-# and papers.json (PubMed records by id). Both cheese tables come from cheese.com; no descriptions are copied.
+# papers.json (PubMed records by id) and metacheesedb/ (the data folder of github.com/magliulo/metacheesedb). Both cheese tables come from cheese.com; no descriptions are copied.
 import json,re,sys,os
 from collections import Counter,defaultdict
 from merge import rows,fold,DATA
 from docs import DOC,NEW
 import traits as T
+import dna
 DESC={x['href'].rstrip('/').split('/')[-1].lower():x['description'] or '' for x in json.load(open(os.path.join(DATA,'dmi.json')))}
 P=json.load(open(os.path.join(DATA,'papers.json')))
 OUT=sys.argv[1]
@@ -21,7 +22,7 @@ fixname={'oro-itlaiano':'Oro Italiano'}
 for k,v in fixname.items():
     if k in rows: rows[k]['name']=v
 for n,(milk,c,t,r) in NEW.items():
-    rows['+'+n]=dict(name=n,milk=milk,country=c,region='',family='Blue' if 'blue' in t else 'Pecorino' if 'Pecorino' in n else '',type=t,texture='',rind=r,colour='',flavour='',aroma='',fat='',veg='',syn='',maker='',slug='')
+    rows['+'+n]=dict(name=n,milk=milk,country=c,region='',family='Blue' if 'blue' in t else 'Pecorino' if 'Pecorino' in n else 'Parmesan' if n=='Trentingrana' else 'Pasta filata' if 'Caciocavallo' in n else '',type=t,texture='',rind=r,colour='',flavour='',aroma='',fat='',veg='',syn='',maker='',slug='')
 # ---- countries
 NATION={'Holland':'Netherlands','Middle East':None,'countries throughout the world':None,'Great Britain':'United Kingdom','Swaziland':'Eswatini','Tibet':'Tibet','Macedonia':'North Macedonia','Eastern Mediterranean':None,'Caribbean':None}
 def countries(s):
@@ -91,7 +92,14 @@ doc={}
 for n,ks,x,p in DOC:
     for s in n: doc[s]=(ks.split(),x,p)
 papers=[];pi={}
+DNA,_=dna.read(os.path.join(DATA,'metacheesedb')); species=[];si={};shares={}
+def sp(n):
+    if n not in si: si[n]=len(species); species.append([n,dna.key(n)])
+    return si[n]
 def pid(p):
+    if p=='dna':
+        if p not in pi: pi[p]=len(papers); papers.append(dna.SOURCE)
+        return pi[p]
     if p=='natgeo':
         if p not in pi: pi[p]=len(papers); papers.append(['https://www.nationalgeographic.com/culture/article/maggot-cheese-casu-marzu-sardinia-italy','The maggot cheese of Sardinia','National Geographic'])
         return pi[p]
@@ -148,6 +156,12 @@ for s,r in sorted(rows.items(),key=lambda kv:fold(kv[1]['name'])):
     if 'Canada' in cs and r['region']=='Lombardy': cs=['Canada']
     raw=2 if 'unpasteurized' in r['milk'] and 'or un' not in r['milk'] else 1 if 'pasteurized' in r['milk'] and 'or un' not in r['milk'] else 0
     d=doc.pop(s,None)
+    if s in DNA:
+        n,part,l=DNA[s]; shares[s.lstrip('+')]=[n,part]+[[sp(a),b] for a,b in l]
+        by=Counter()
+        for a,b in l: by[dna.key(a)]+=b
+        ks,x,ps=d or ([],'',[]); known={q.rstrip('~') for q in ks}
+        d=([q for q,b in by.most_common() if q and b>=1 and q not in known and not (q=='cremoris' and 'lactis~' in ks)]+list(ks),x,list(ps)+['dna'])
     if d: status,co=2,combo(*d)
     else:
         m,src=typical(r,k); status,co=(1,combo(m,'',src)) if m else (0,-1)
@@ -163,6 +177,11 @@ J=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
 open(OUT,'w').write('// Written by content/cheese/emit.py. Do not edit by hand.\n// Row: name, cheese.com address, milk bits, countries, kind, microbe status (2 found, 1 usual for the kind, 0 nothing), microbe set, raw milk (2 raw, 1 pasteurised), type, rind, texture, colour, flavour, aroma, region, other names, look [shape, size, rind colour, inside colour, pattern, 1 ash line 2 holes], bits [name, 1 inside 2 outside, colour], wrap, youngest and oldest age in days, fame\n'
  f'export const KINDS={J(KIND)};\nexport const COUNTRIES={J(clist)};\nexport const AREAS={J([AREA.get(c,"") for c in clist])};\nexport const PAPERS={J(papers)};\nexport const SETS={J(combos)};\nexport const ROWS=[\n'+',\n'.join(map(J,rowsout))+'\n];\n')
 print(os.path.getsize(OUT))
+J2=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
+ident=lambda s:s if s in rows else re.sub(' ','-',fold(s))
+open(OUT.replace('cheesedata','cheesedna'),'w').write('// Written by content/cheese/emit.py from MetaCheeseDB (github.com/magliulo/metacheesedb). Do not edit by hand.\n// SPECIES: name, key in cheesecast.js. DNA: cheese id: samples, part tested (c inside, r rind, w both), then [species, share of the DNA that could be named, in %].\n'
+ f'export const SPECIES={J2(species)};\nexport const DNA={{\n'+',\n'.join(f'{J2(ident(k))}:{J2(v)}' for k,v in shares.items())+'\n};\n')
+print('dna',len(shares),'species',len(species),'not used',[k for k in DNA if k.lstrip('+') not in shares])
 from collections import Counter as _C
 if os.environ.get('SHOW'):
     inv={v:k for k,v in T.S.items()}

@@ -26,6 +26,7 @@ export function thumbs() {
   // cards far off screen give their memory back
   const io = new IntersectionObserver((es) => { for (const e of es) { const cv = e.target; if (e.isIntersecting) ask(cv, cv.cheese); else { line.delete(cv); if (cv.width > 1) { cv.width = cv.height = 1; cv.classList.remove('in'); } } } }, { rootMargin: '500px 0px' });
   return {
+    draw,
     watch(cv, c) { cv.cheese = c; if (!kept.has(cv)) { kept.add(cv); io.observe(cv); } else ask(cv, c); },
     clear() { io.disconnect(); line.clear(); },
     dispose() { io.disconnect(); cancelAnimationFrame(raf); line.clear(); if (R) { R.geos.forEach((g) => g.dispose()); R.mat.dispose(); R.env.dispose(); R.r.dispose(); } },

@@ -34,7 +34,9 @@ export function dive(holder) {
       maggot: (k, x, z) => { const a = rnd() * 6.28; for (let i = 0; i < 9; i++) { const r = 0.05 + 0.035 * Math.sin((i + 1) / 10 * 3.14), X = x + Math.cos(a) * i * 0.055, Z = z + Math.sin(a) * i * 0.055; add(B, k, X, bump(X, Z) + r + 0.03 * Math.sin(i * 0.8), Z, r, r, r); } },
     };
     const spots = []; const n = Math.max(46, keys.length * 5); for (let i = 0; i < n; i++) { let best = null, far = -1; for (let q = 0; q < 12; q++) { const p = [(rnd() - 0.5) * 2.7, (rnd() - 0.5) * 2.1]; let d = 9; for (const u of spots) d = Math.min(d, Math.hypot(u[0] - p[0], u[1] - p[1])); if (d > far) { far = d; best = p; } } spots.push(best); }
-    spots.sort((a, b) => Math.hypot(a[0], a[1] - 0.2) - Math.hypot(b[0], b[1] - 0.2)); spots.forEach((p, i) => { const k = keys[i % keys.length]; MAKE[CAST[k][2]](k, p[0], p[1]); });
+    spots.sort((a, b) => Math.hypot(a[0], a[1] - 0.2) - Math.hypot(b[0], b[1] - 0.2)); // where the DNA was measured, the clumps are shared out the same way; everyone seen gets at least one
+    const by = c.dna?.by, sum = by && keys.reduce((q, k) => q + (by[k] || 0), 0), turnout = by ? keys.flatMap((k) => Array(Math.max(1, Math.round((by[k] || 0) / sum * (n - keys.length)))).fill(k)).map((k) => [rnd(), k]).sort((a, b) => a[0] - b[0]).map((x) => x[1]) : keys;
+    spots.forEach((p, i) => { const k = turnout[i % turnout.length]; MAKE[CAST[k][2]](k, p[0], p[1]); });
     const ground = new THREE.PlaneGeometry(6, 6, 90, 90); ground.rotateX(-Math.PI / 2); const a = ground.attributes.position; for (let i = 0; i < a.count; i++) a.setY(i, bump(a.getX(i), a.getZ(i))); ground.computeVertexNormals();
     const base = new THREE.Color(c.look.skin).lerp(new THREE.Color(c.look.inside), 0.55), dirt = new THREE.Mesh(ground, new THREE.MeshStandardMaterial({ color: base, roughness: 0.6 })); dirt.receiveShadow = true; g.add(dirt);
     const skin = new THREE.MeshStandardMaterial({ roughness: 0.38 }), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), parts = [];

@@ -97,6 +97,12 @@ DOC=[
 ]
 # facts for the cheeses the big lists miss: milk, country, type, rind, note source = the same paper
 NEW={
+ # named in MetaCheeseDB, missing from the lists
+ 'Caciocavallo Silano':('cow','Italy','semi-hard','natural'),'Pecorino Sardo':('sheep','Italy','semi-hard','natural'),'Pecorino Toscano':('sheep','Italy','semi-hard','natural'),'Pecorino Bagnolese':('sheep','Italy','semi-hard','natural'),
+ 'Marzolina':('goat','Italy','soft',''),'Monte Veronese':('cow','Italy','semi-hard','natural'),'Valtellina Casera':('cow','Italy','semi-hard','natural'),'Puzzone di Moena':('cow','Italy','semi-hard','washed'),'Bitto':('cow, goat','Italy','hard','natural'),'Trentingrana':('cow','Italy','hard','natural'),
+ 'Los Beyos':('cow, goat','Spain','semi-hard','natural'),'Queso Castellano':('sheep','Spain','hard','natural'),'Queso Nata de Cantabria':('cow','Spain','semi-soft',''),'Arzúa-Ulloa':('cow','Spain','soft','natural'),'Queso Palmero':('goat','Spain','semi-hard','natural'),'Queso Ibores':('goat','Spain','semi-hard','natural'),
+ 'Queso Camerano':('goat','Spain','semi-hard','natural'),'Cebreiro':('cow','Spain','soft',''),'Queso Urgèlia':('cow','Spain','semi-soft','washed'),'Queso de Acehúche':('goat','Spain','semi-hard','natural'),'Quesucos de Liébana':('cow','Spain','semi-soft','natural'),'Queso de Valdeón':('cow, goat','Spain','semi-hard, blue-veined','natural'),'Picón Bejes-Tresviso':('cow, sheep, goat','Spain','semi-hard, blue-veined','natural'),
+ 'Ossau-Iraty':('sheep','France','semi-hard','natural'),'Fourme d’Ambert':('cow','France','semi-soft, blue-veined','natural'),'Tomme des Pyrénées':('cow','France','semi-hard','natural'),'Rush Creek Reserve':('cow','United States','soft','washed'),
  'Tilsit':('cow','Germany','semi-hard','washed'),'Fior di Latte (Italy)':('cow','Italy','fresh soft','rindless'),'Robiola di Roccaverano':('goat','Italy','soft','natural'),
  'Historic Rebel':('cow','Italy','hard','natural'),'Maccagno':('cow','Italy','semi-hard','natural'),'Pecorino Siciliano':('sheep','Italy','hard','natural'),
  'Pecorino di Filiano':('sheep','Italy','hard','natural'),'Pecorino Abruzzese':('sheep','Italy','hard','natural'),'Tomme d’Orchies':('cow','France','semi-hard',''),

@@ -3,12 +3,13 @@ import { KINDS, COUNTRIES, PAPERS, SETS } from './cheesedata.js';
 import { CAST, icon } from './cheesecast.js';
 import { dive } from './cheesedive.js';
 import { PAIRS } from './cheesenotes.js';
-import { C, byId, esc, words, num, milks, landShort, ageText, apart, like, search, soft } from './cheesebook.js';
+import { C, byId, esc, words, num, milks, landShort, ageText, apart, like, search, soft, twins, overlap, testNote, pct } from './cheesebook.js';
 
 const link = (d) => (d.startsWith('http') ? d : 'https://doi.org/' + d);
 const chips = (list, other) => list.map((w) => `<li${other && !other.includes(w) ? ' class="only"' : ''}>${esc(w)}</li>`).join('');
 const from = (c) => { const l = c.lands.map((x) => COUNTRIES[x]); return [c.region, l.length > 3 ? l.slice(0, 3).join(', ') + ' and others' : words(l.join(', '))].filter(Boolean).join(', '); };
 const latin = (k, loose) => soft(loose ? CAST[k][0].split(' ')[0] : CAST[k][0]);
+const crowdLine = (c) => { const [v, o] = twins(c, 1)[0]; return `<p class="c-twin">Closest crowd: <button type="button" data-vs="${o.i}">${esc(o.name)}</button> The two share ${pct(v)} of it.</p>`; };
 export const partner = (c) => { const p = PAIRS.find((q) => q[0] === c.id || q[1] === c.id); return p ? byId.get(p[0] === c.id ? p[1] : p[0]) : like(c)[0]; };
 
 export const panelHtml = `<aside class="c-panel" role="dialog" aria-labelledby="c-title" hidden><button type="button" class="c-shut" aria-label="Close">×</button><div class="c-big"></div>
@@ -34,7 +35,9 @@ export function mountPanel(root, { keyed, pics, open, compare, lucky, find }) {
       <dl class="c-says">${says.map(([a, l]) => `<div><dt>${a}</dt><dd><ul>${chips(l)}</ul></dd></div>`).join('')}</dl>
       <p class="c-like"><button type="button" data-vs="${mate.i}">Compare with ${esc(mate.name)}</button></p>
       <h3>${c.found === 2 ? 'Found living in it' : c.found === 1 ? 'Probably living in it' : 'Who lives here?'}</h3>${why}
-      ${c.live.length ? `<ul class="c-live">${c.live.map(([k, loose]) => `<li><button type="button" data-meet="${k}" aria-expanded="false">${icon(k)}<span>${latin(k, loose)}</span></button></li>`).join('')}</ul>` : ''}
+      ${c.live.length ? `<ul class="c-live">${c.live.map(([k, loose]) => `<li><button type="button" data-meet="${k}" aria-expanded="false">${icon(k)}<span>${latin(k, loose)}</span>${c.dna?.by[k] >= 1 ? `<b>${pct(c.dna.by[k])}</b><i style="width:${Math.max(3, c.dna.by[k])}%"></i>` : ''}</button></li>`).join('')}</ul>` : ''}
+      ${c.dna ? `<p class="c-plus">${testNote(c)}</p>${crowdLine(c)}` : ''}
+      ${c.page ? `<p class="c-like"><a href="/cheese/${c.id}/">${esc(c.name)}’s own page</a></p>` : ''}
       ${set?.[1] ? `<p class="c-plus">Also: ${esc(set[1])}.</p>` : ''}
       ${set ? `<p class="c-src">${set[2].map((n) => `<a href="${link(PAPERS[n][0])}">${esc(PAPERS[n][2])}</a>`).join('')}</p>` : ''}
       <dl>${facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
@@ -56,11 +59,12 @@ export function mountPanel(root, { keyed, pics, open, compare, lucky, find }) {
     const row = (t, x, y, list) => { if ((list ? x.length || y.length : x || y)) rows.push([t, x, y, list]); };
     row('Milk', a.milk === 32 ? 'none' : words(milks(a).join(', ')), b.milk === 32 ? 'none' : words(milks(b).join(', '))); row('From', landShort(a), landShort(b)); row('Type', KINDS[a.kind], KINDS[b.kind]); row('Age', ageText(a), ageText(b)); row('Rind', a.rind, b.rind);
     row('Tastes', a.flavour, b.flavour, 1); row('Feels', a.texture, b.texture, 1); row('Smells', a.aroma, b.aroma, 1);
-    const live = both.map((c) => c.live.map((l) => l[0])), bugs = (n) => (live[n].length ? `<ul class="v-bugs">${both[n].live.map(([k, loose]) => `<li${live[1 - n].includes(k) ? '' : ' class="only"'}>${icon(k)}<span>${latin(k, loose)}</span></li>`).join('')}</ul>` : '<p>No study found</p>');
+    const live = both.map((c) => c.live.map((l) => l[0])), bugs = (n) => (live[n].length ? `<ul class="v-bugs">${both[n].live.map(([k, loose]) => `<li${live[1 - n].includes(k) ? '' : ' class="only"'}>${icon(k)}<span>${latin(k, loose)}${both[n].dna?.by[k] >= 1 ? ` ${pct(both[n].dna.by[k])}` : ''}</span></li>`).join('')}</ul>` : '<p>No study found</p>');
     const cell = (v, o, list) => (list ? (v.length ? `<ul>${chips(v, o)}</ul>` : '<p>Not listed</p>') : `<p${v && o && v !== o ? ' class="only"' : ''}>${esc(v || 'Not listed')}</p>`);
     vin.innerHTML = `<div class="v-top">${side(a, 0)}${side(b, 1)}</div><p class="v-key"><i></i>Only this one of the two</p>
       ${rows.map(([t, x, y, l]) => `<section class="v-row"><h3>${t}</h3><div>${cell(x, y, l)}</div><div>${cell(y, x, l)}</div></section>`).join('')}
       <section class="v-row"><h3>Lives in it</h3><div>${bugs(0)}</div><div>${bugs(1)}</div></section>
+      ${a.dna && b.dna && a.dna.part === b.dna.part ? `<p class="v-foot">By DNA, their crowds are ${pct(overlap(a, b))} the same.</p>` : ''}
       ${both.some((c) => c.found !== 2 && c.live.length) ? `<p class="v-foot">For ${words(both.filter((c) => c.found !== 2 && c.live.length).map((c) => esc(c.name)).join(', '))}, that’s who usually lives in the type.</p>` : ''}
       <div class="v-swap">${both.map((c, n) => `<div class="c-find"><label for="v-q${n}">Swap ${esc(c.name)} for</label><input type="search" id="v-q${n}" data-n="${n}" placeholder="Another cheese" autocomplete="off" spellcheck="false"><div class="c-hits" hidden></div></div>`).join('')}</div>
       <div class="v-more"><button type="button" data-one="${a.i}">Open ${esc(a.name)}</button><button type="button" data-one="${b.i}">Open ${esc(b.name)}</button></div>`;

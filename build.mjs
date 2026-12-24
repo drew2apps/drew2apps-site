@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
+import { PAGED, cheesePage, urlOf } from "./content/cheese/pages.mjs";
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
 const OUT = path.join(ROOT, "dist");
@@ -77,7 +78,7 @@ const IDEAS = [
     text: "In 1866 the French army in Mexico cabled Napoleon III in numbers, and an American clerk copied all 85 of them. Match the four numbers that repeat to the French words that repeat, and watch the rest of the code fall into place.",
     links: [[DOI + "25224729", "Read the paper"]] },
   { page: "cheese", url: "/cheese/", title: "What's living in your cheese?", question: "What's living in your cheese?", theme: "#4a1030",
-    text: "Nearly every cheese is a crowd of bacteria, yeasts and moulds. Pick from 1,938 cheeses, see what makes each one different, then zoom in until you meet who lives there.",
+    text: "Nearly every cheese is a crowd of bacteria, yeasts and moulds. Pick from 1,965 cheeses, see what makes each one different, then zoom in until you meet who lives there.",
     links: [["https://doi.org/10.1016/j.cell.2014.05.041", "Read the rind study"], ["https://www.cheese.com", "cheese.com"]] },
 ];
 const deskPage = ({ page, url, title, description, theme, plain }) => `<!doctype html>
@@ -119,12 +120,19 @@ for (const i of IDEAS) {
   fs.mkdirSync(path.join(OUT, i.url), { recursive: true });
   fs.writeFileSync(path.join(OUT, i.url, "index.html"), deskPage({
     ...i, title: `${i.title} | Drew's Desk`, description: i.text,
-    plain: `<h1>${esc(i.title)}</h1><p>${esc(i.text)}</p><ul>${i.links.map(([u, t]) => `<li><a href="${u}">${esc(t)}</a></li>`).join("")}</ul><p><a href="/">Drew's Desk</a></p>`,
+    plain: `<h1>${esc(i.title)}</h1><p>${esc(i.text)}</p><ul>${i.links.map(([u, t]) => `<li><a href="${u}">${esc(t)}</a></li>`).join("")}</ul>${i.page === "cheese" ? `<ul>${PAGED.map((c) => `<li><a href="${urlOf(c)}">${c.name}</a></li>`).join("")}</ul>` : ""}<p><a href="/">Drew's Desk</a></p>`,
   }));
 }
 
+// the best-studied cheeses get a page each
+for (const c of PAGED) {
+  if (!fs.existsSync(path.join(ROOT, "assets/cheese", c.id + ".jpg"))) throw new Error(`No picture of ${c.id}: run content/cheese/pictures.mjs`);
+  fs.mkdirSync(path.join(OUT, urlOf(c)), { recursive: true });
+  fs.writeFileSync(path.join(OUT, urlOf(c), "index.html"), cheesePage(c, { site: SITE, v: V }));
+}
+
 // ---------- 3. sitemap ----------
-const pages = ["/", ...IDEAS.map((i) => i.url)];
+const pages = ["/", ...IDEAS.map((i) => i.url), ...PAGED.map(urlOf)];
 fs.writeFileSync(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages.map((u) => `  <url><loc>${SITE}${u}</loc></url>`).join("\n")}
@@ -132,4 +140,4 @@ ${pages.map((u) => `  <url><loc>${SITE}${u}</loc></url>`).join("\n")}
 `);
 fs.writeFileSync(path.join(OUT, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 
-console.log(`Built dist/ with the desk and ${IDEAS.length} idea pages.`);
+console.log(`Built dist/ with the desk and ${IDEAS.length} idea pages and ${PAGED.length} cheeses.`);

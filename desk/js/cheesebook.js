@@ -1,7 +1,8 @@
 // Every cheese with its facts worked out: what it looks like, how old it gets, what sets it apart, and how to find it.
 import { KINDS, COUNTRIES, AREAS, SETS, ROWS } from './cheesedata.js';
 import { NOTES } from './cheesenotes.js';
-import { looks } from './cheeseform.js';
+import { looks } from './cheeselook.js';
+import { DNA, SPECIES } from './cheesedna.js';
 
 export const fold = (s) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/ø/g, 'o').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 export const hash = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
@@ -23,6 +24,26 @@ export const milkShort = (c) => (c.milk === 32 ? 'no milk' : SHORT.filter((_, i)
 export const milkOf = (c) => (c.milk === 32 ? 'Nuts, no milk' : c.milk === 0 ? 'Milk not listed' : c.milk === 1 ? 'Cow' : c.milk === 2 ? 'Goat' : c.milk === 4 ? 'Sheep' : c.milk === 8 ? 'Buffalo' : c.milk === 16 ? 'Yak, camel, moose' : 'Mixed milks');
 export const landOf = (c) => (c.lands.length ? AREAS[c.lands[0]] || COUNTRIES[c.lands[0]] : 'Country not listed');
 export const landShort = (c) => (c.lands.length ? COUNTRIES[c.lands[0]] : '');
+
+// ---------- measured DNA: which species, how much, and whose crowd is closest ----------
+const crowd = new Map();
+for (const [id, [n, part, ...l]] of Object.entries(DNA)) {
+  const c = byId.get(id), by = {}; for (const [s, v] of l) { const k = SPECIES[s][1]; if (k) by[k] = (by[k] || 0) + v; }
+  c.dna = { n, part, by, list: l.map(([s, v]) => [SPECIES[s][0], v, SPECIES[s][1]]) }; crowd.set(c, new Map(l.map(([s, v]) => [s, v])));
+  c.live.sort((a, b) => (by[b[0]] || 0) - (by[a[0]] || 0));
+}
+// a cheese earns its own page with DNA readings, or a study of its own that found at least three kinds of microbe.
+// Versions of one cheese that share a study (Gorgonzola dolce, piccante) would only repeat each other.
+{ const seen = new Set(), known = C.filter((c) => c.dna).map((c) => c.name);
+  for (const c of [...C].sort((a, b) => (b.note ? 1 : 0) - (a.note ? 1 : 0) || a.name.length - b.name.length)) {
+    c.page = !!c.dna || (c.found === 2 && c.live.length > 2 && !seen.has(c.set) && !known.some((n) => c.name.includes(n)) && !c.name.includes('Parmigiano'));
+    if (c.found === 2) seen.add(c.set);
+  } }
+export const overlap = (a, b) => { const x = crowd.get(a), y = crowd.get(b); let s = 0; if (x && y) for (const [k, v] of x) s += Math.min(v, y.get(k) || 0); return s; };
+// only cheeses tested in the same place, inside or rind, can be compared fairly
+export const twins = (c, n = 3) => (c.dna ? [...crowd.keys()].filter((o) => o !== c && o.dna.part === c.dna.part).map((o) => [overlap(c, o), o]).sort((a, b) => b[0] - a[0]).slice(0, n) : []);
+export const testNote = (c) => `DNA from ${c.dna.n === 1 ? 'one sample' : `${c.dna.n} samples`}${{ c: ', taken from the inside, so the rind’s own crowd is mostly missing', r: ' of the rind', w: '' }[c.dna.part]}. ${c.live.some(([k]) => !(c.dna.by[k] >= 1)) ? 'Any without a number were found by other studies, or came in under 1%. ' : ''}Moulds hardly show up in this kind of test${c.kind === 0 ? ', even the blue one' : ''}.`;
+export const pct = (v) => (v < 1 ? 'under 1%' : `${Math.round(v)}%`);
 
 // ---------- age ----------
 const AGES = ['Eaten fresh', 'Under 3 months', '3 to 6 months', '6 to 12 months', 'A year or more', 'Age not listed'];
