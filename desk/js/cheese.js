@@ -7,6 +7,7 @@ import { C, byId, hash, esc, words, num, milkOf, milkShort, landOf, landShort, a
 import { PAIRS } from './cheesenotes.js';
 import { thumbs } from './cheesethumb.js';
 import { panelHtml, mountPanel } from './cheesepanel.js';
+import { mixSection, mountMix } from './cheesemix.js';
 import { labSection, mountLab } from './cheeselab.js';
 
 const link = (d) => (d.startsWith('http') ? d : 'https://doi.org/' + d);
@@ -39,6 +40,7 @@ export default function mount(root) {
       <div class="c-board"><div class="c-plates"></div><div class="c-heads"></div><b class="c-name" hidden></b></div>
       <div class="c-gal" hidden></div>
     </section>
+    ${mixSection}
     <section class="c-pairs"><h2>Which is which?</h2><p>Six pairs people mix up. See what’s really different.</p><div>${PAIRS.map(([a, b, t]) => `<button type="button" data-pair="${a}+${b}"><span><canvas data-pic="${a}"></canvas><canvas data-pic="${b}"></canvas></span><b>${t}</b></button>`).join('')}</div></section>
     <section class="c-cast"><div class="c-meet"><h2>Meet the tenants</h2><div class="c-one" aria-live="polite"></div></div>
       <div class="c-crowd">${GROUPS.map((g, n) => `<div class="c-gang"><h3>${g}</h3><div>${Object.keys(CAST).filter((k) => CAST[k][1] === n).map((k) => `<button type="button" data-bug="${k}" style="--z:${(0.72 + Math.min(1, Math.sqrt(keyed[k].filter((c) => c.found === 2).length / 45)) * 0.55).toFixed(2)};--d:${(hash(k) % 40) / -10}s">${icon(k)}<span>${soft(CAST[k][0])}</span></button>`).join('')}</div></div>`).join('')}</div></section>
@@ -216,8 +218,8 @@ export default function mount(root) {
   };
   $('.c-crowd').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { meet(b.dataset.bug); if (innerWidth < 861) $('.c-meet').scrollIntoView({ behavior: glide, block: 'start' }); } });
   meet('roq');
-  const lab = mountLab(root);
-  function deep() { const id = decodeURIComponent(location.hash.slice(1)); if (!id) return; const [a, b] = id.split('+').map((x) => byId.get(x)); if (a && b) { if (!stack.includes('two')) compare(a, b, true); } else if (a && chosen !== a && !stack.includes('two')) open(a, true); }
+  const lab = mountLab(root), vat = mountMix(root, { pics, open });
+  function deep() { const id = decodeURIComponent(location.hash.slice(1)); if (!id) return; if (id.startsWith('mix=')) { vat.load(id.slice(4)); return; } const [a, b] = id.split('+').map((x) => byId.get(x)); if (a && b) { if (!stack.includes('two')) compare(a, b, true); } else if (a && chosen !== a && !stack.includes('two')) open(a, true); }
   s.start(); deep(); if (stack.length) history.replaceState({ c: 0 }, ''); addEventListener('popstate', onpop);
-  return () => { removeEventListener('popstate', onpop); document.removeEventListener('keydown', esckey); document.removeEventListener('pointerdown', away); html.classList.remove('c-open'); lab(); panel.dispose(); pics.dispose(); s.dispose(); };
+  return () => { removeEventListener('popstate', onpop); document.removeEventListener('keydown', esckey); document.removeEventListener('pointerdown', away); html.classList.remove('c-open'); lab(); vat.dispose(); panel.dispose(); pics.dispose(); s.dispose(); };
 }
