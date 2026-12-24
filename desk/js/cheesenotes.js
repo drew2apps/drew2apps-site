@@ -62,3 +62,5 @@ export const NOTES = {
   chaource: 'Like a tall little Brie, but chalkier and tangier in the middle.',
 };
 export const PAIRS = [['brie-de-meaux', 'camembert-de-normandie', 'Brie or Camembert?'], ['le-gruyere-aop', 'emmental', 'Gruyère or Emmental?'], ['stilton', 'roquefort', 'Stilton or Roquefort?'], ['parmesan', 'pecorino-romano', 'Parmesan or Pecorino?'], ['gouda', 'edam', 'Gouda or Edam?'], ['mozzarella-di-bufala', 'burrata', 'Mozzarella or Burrata?']];
+// Nothing alike to look at, but nearly the same crowd by DNA.
+export const TWINS = [['stilton', 'crottin-de-chavignol', 'An English blue and a small French goat’s cheese'], ['manchego', 'danablu-danish-blue', 'Spanish sheep’s milk and a Danish blue'], ['epoisses-de-bourgogne', 'pouligny-saint-pierre', 'A stinky washed rind and a goat’s milk pyramid']];

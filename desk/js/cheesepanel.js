@@ -3,7 +3,7 @@ import { KINDS, COUNTRIES, PAPERS, SETS } from './cheesedata.js';
 import { CAST, icon } from './cheesecast.js';
 import { dive } from './cheesedive.js';
 import { PAIRS } from './cheesenotes.js';
-import { C, byId, esc, words, num, milks, landShort, ageText, apart, like, search, soft, twins, overlap, testNote, pct } from './cheesebook.js';
+import { C, byId, esc, words, num, milks, landShort, ageText, apart, like, search, soft, twins, tested as closestTested, overlap, testNote, pct } from './cheesebook.js';
 
 const link = (d) => (d.startsWith('http') ? d : 'https://doi.org/' + d);
 const chips = (list, other) => list.map((w) => `<li${other && !other.includes(w) ? ' class="only"' : ''}>${esc(w)}</li>`).join('');
@@ -17,14 +17,14 @@ export const panelHtml = `<aside class="c-panel" role="dialog" aria-labelledby="
   <div class="c-info" tabindex="-1"></div></aside>
   <div class="c-vs" role="dialog" aria-label="Two cheeses side by side" hidden><button type="button" class="c-shut" aria-label="Close">×</button><div class="v-in" tabindex="-1"></div></div>`;
 
-export function mountPanel(root, { keyed, pics, open, compare, lucky, find }) {
+export function mountPanel(root, { keyed, pics, open, compare, lucky, find, vat }) {
   const $ = (q) => root.querySelector(q), panel = $('.c-panel'), info = $('.c-info'), deep = $('#c-deep'), vs = $('.c-vs'), vin = $('.v-in'); let big = null, now = null;
   const go = (x) => { deep.value = x; big?.to(+x); $('.c-zoom').querySelectorAll('button').forEach((b) => b.classList.toggle('on', Math.abs(b.dataset.deep - x) < 0.26)); };
   deep.addEventListener('input', () => go(deep.value));
   $('.c-zoom').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { const x = +b.dataset.deep, a = +deep.value; const t0 = performance.now(); const step = (n) => { const t = Math.min(1, (n - t0) / 900); go(a + (x - a) * t); if (t < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); } });
 
   function show(c) {
-    now = c; const milk = milks(c), age = ageText(c), sets = apart(c), mate = partner(c), set = c.set < 0 ? null : SETS[c.set];
+    now = c; const milk = milks(c), age = ageText(c), sets = apart(c), mate = partner(c), tested = c.dna ? c : closestTested(c), set = c.set < 0 ? null : SETS[c.set];
     const line = [c.milk === 32 ? 'Made from nuts or other plants, no milk' : milk.length ? `${c.raw === 2 ? 'Raw ' : ''}${words(milk.join(', '))} milk`.replace(/^./, (x) => x.toUpperCase()) : '', from(c)].filter(Boolean).join('. ');
     const facts = [['Type', [KINDS[c.kind], c.type].filter(Boolean).join(', ').toLowerCase()], ['Age', age], ['Rind', c.rind], ['Also called', c.alias]].filter((f) => f[1]);
     const why = c.found === 2 ? '' : c.found === 1 ? `<p>We haven’t found a study of ${esc(c.name)} itself. These are the ones usually found in cheeses made this way.</p>` : /^(11|12)$/.test(c.kind) ? '<p>Fresh cheeses get eaten before much can move in, and we haven’t found a study of this one.</p>' : '<p>We haven’t found a study of this one.</p>';
@@ -37,6 +37,7 @@ export function mountPanel(root, { keyed, pics, open, compare, lucky, find }) {
       <h3>${c.found === 2 ? 'Found living in it' : c.found === 1 ? 'Probably living in it' : 'Who lives here?'}</h3>${why}
       ${c.live.length ? `<ul class="c-live">${c.live.map(([k, loose]) => `<li><button type="button" data-meet="${k}" aria-expanded="false">${icon(k)}<span>${latin(k, loose)}</span>${c.dna?.by[k] >= 1 ? `<b>${pct(c.dna.by[k])}</b><i style="width:${Math.max(3, c.dna.by[k])}%"></i>` : ''}</button></li>`).join('')}</ul>` : ''}
       ${c.dna ? `<p class="c-plus">${testNote(c)}</p>${crowdLine(c)}` : ''}
+      ${tested ? `<div class="c-turn"><p>${c.dna ? 'What if someone else moved in? Change the crowd and see which cheese it turns into.' : `We have no DNA reading for this one. The most similar cheese that has one is ${esc(tested.name)}.`}</p><button type="button" data-vat="${tested.i}">${c.dna ? 'Change its crowd' : `Change ${esc(tested.name)}’s crowd`}</button></div>` : ''}
       ${c.page ? `<p class="c-like"><a href="/cheese/${c.id}/">${esc(c.name)}’s own page</a></p>` : ''}
       ${set?.[1] ? `<p class="c-plus">Also: ${esc(set[1])}.</p>` : ''}
       ${set ? `<p class="c-src">${set[2].map((n) => `<a href="${link(PAPERS[n][0])}">${esc(PAPERS[n][2])}</a>`).join('')}</p>` : ''}
@@ -50,7 +51,7 @@ export function mountPanel(root, { keyed, pics, open, compare, lucky, find }) {
     if (d.meet) {
       const k = d.meet, was = b.classList.contains('on'); info.querySelectorAll('.c-bug').forEach((o) => o.remove()); info.querySelectorAll('[data-meet]').forEach((o) => { o.classList.toggle('on', o === b && !was); o.setAttribute('aria-expanded', o === b && !was); });
       big.light(was ? null : k); if (!was) b.insertAdjacentHTML('afterend', `<div class="c-bug">${CAST[k][4]} <button type="button" data-find="${k}">${keyed[k].length === 1 ? 'Show me the cheese' : `See all ${num(keyed[k].length)} cheeses with it`}</button></div>`);
-    } else if (d.find) find(d.find); else if (d.vs) compare(now, C[d.vs]); else if (d.c) open(C[d.c]); else lucky();
+    } else if (d.vat) vat(C[d.vat]); else if (d.find) find(d.find); else if (d.vs) compare(now, C[d.vs]); else if (d.c) open(C[d.c]); else lucky();
   });
 
   // ---------- side by side ----------

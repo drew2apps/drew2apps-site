@@ -2,6 +2,7 @@
 import { KINDS, COUNTRIES, AREAS, SETS, ROWS } from './cheesedata.js';
 import { NOTES } from './cheesenotes.js';
 import { looks } from './cheeselook.js';
+import { CAST } from './cheesecast.js';
 import { DNA, SPECIES } from './cheesedna.js';
 
 export const fold = (s) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/ø/g, 'o').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -42,6 +43,15 @@ for (const [id, [n, part, ...l]] of Object.entries(DNA)) {
 export const overlap = (a, b) => { const x = crowd.get(a), y = crowd.get(b); let s = 0; if (x && y) for (const [k, v] of x) s += Math.min(v, y.get(k) || 0); return s; };
 // only cheeses tested in the same place, inside or rind, can be compared fairly
 export const twins = (c, n = 3) => (c.dna ? [...crowd.keys()].filter((o) => o !== c && o.dna.part === c.dna.part).map((o) => [overlap(c, o), o]).sort((a, b) => b[0] - a[0]).slice(0, n) : []);
+// ---------- pages of their own: microbes measured in at least five cheeses, and pairs with a reading for both ----------
+export const holds = (k) => C.filter((c) => c.dna?.by[k] >= 1).sort((a, b) => b.dna.by[k] - a.dna.by[k]);
+export const bugSlug = (k) => CAST[k][0].toLowerCase().replace(/[^a-z]+/g, '-');
+export const BUGS = Object.keys(CAST).filter((k) => holds(k).length > 4);
+export const VERSUS = [['brie-de-meaux', 'camembert-de-normandie', 'brie-vs-camembert'], ['stilton', 'roquefort', 'stilton-vs-roquefort'], ['gorgonzola', 'roquefort', 'gorgonzola-vs-roquefort'], ['parmesan', 'grana-padano', 'parmesan-vs-grana-padano'], ['parmesan', 'pecorino-romano', 'parmesan-vs-pecorino-romano'], ['gouda', 'edam', 'gouda-vs-edam'], ['comte', 'emmental', 'comte-vs-emmental']].map(([a, b, slug]) => ({ a: byId.get(a), b: byId.get(b), slug }));
+
+// for a cheese nobody has tested: the tested one of the same type that it has most in common with
+const COUSIN = { jarlsberg: 'emmental', 'le-gruyere-aop': 'comte' }; // where the listing alone would pick a worse match
+export const tested = (c) => { if (COUSIN[c.id]) return byId.get(COUSIN[c.id]); const bits = (o) => [...o.texture, ...o.flavour, ...o.aroma]; return [...crowd.keys()].filter((o) => o.kind === c.kind && o !== c).map((o) => [bits(c).filter((w) => bits(o).includes(w)).length + (o.milk === c.milk ? 2 : 0) + (o.lands.some((l) => c.lands.includes(l)) ? 2 : 0) + (o.note ? 1 : 0) + c.live.filter(([k]) => o.dna.by[k] >= 5).length * 2, o]).sort((a, b) => b[0] - a[0] || a[1].fame - b[1].fame)[0]?.[1]; };
 export const testNote = (c) => `DNA from ${c.dna.n === 1 ? 'one sample' : `${c.dna.n} samples`}${{ c: ', taken from the inside, so the rind’s own crowd is mostly missing', r: ' of the rind', w: '' }[c.dna.part]}. ${c.live.some(([k]) => !(c.dna.by[k] >= 1)) ? 'Any without a number were found by other studies, or came in under 1%. ' : ''}Moulds hardly show up in this kind of test${c.kind === 0 ? ', even the blue one' : ''}.`;
 export const pct = (v) => (v < 1 ? 'under 1%' : `${Math.round(v)}%`);
 
