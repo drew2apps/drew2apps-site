@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../lib/RoundedBoxGeometry.js';
 import { stage, paint, drawn, clamp, calm } from './kit.js';
+import { tube, skins, taper, RING } from './shellform.js';
 
 const RED = '#e5261f', BLUE = '#1f4fe0', WHITE = '#fffdf5', INK = '#17130f', GREEN = '#0c8f56', PINK = '#ff86b3', SKY = '#79c7ff', ORANGE = '#ff7a1a', WOOD = '#d99a56';
 
@@ -19,6 +20,11 @@ const make = {
     const h = [1.27, 0.46, 0.58, 0.16, 1.13, 0.94, 0.74, 0.82, 0.97], c = [RED, WHITE, BLUE, WHITE, BLUE, RED, BLUE, RED, WHITE];
     g.add(put(box(2.35, 0.18, 2.35, paint(INK, 0.6)), 0, 0.09, 0));
     h.forEach((y, i) => g.add(put(box(0.66, y, 0.66, paint(c[i], 0.42)), (i % 3 - 1) * 0.74, 0.18 + y / 2, ((i / 3 | 0) - 1) * 0.74)));
+  },
+  shell(g) { // the shell from its page, slimmer so the knot shows at this size
+    const { stripes, rings } = skins(), look = (map) => new THREE.MeshPhysicalMaterial({ map, color: '#e6d6d0', roughness: 0.35, clearcoat: 0.8 }), t = tube(look(stripes), look(rings)), k = taper(7), big = RING.at(-1), z = 1.62 / big.size, q = new THREE.Quaternion(0.611, 0.532, -0.586, 0).normalize(), v = V(0, 0, 0);
+    t.set(k); t.grow(RING.length - 1); t.all.scale.setScalar(z); t.all.quaternion.copy(q); let low = 9; for (const r of RING) low = Math.min(low, v.copy(r.c).sub(big.heart).applyQuaternion(q).y - k * r.s / 2);
+    v.copy(big.heart).applyQuaternion(q).multiplyScalar(-z); t.all.position.set(v.x, v.y - low * z, v.z); g.add(t.all);
   },
   lens(g) {
     g.add(put(cyl(0.72, 0.86, 0.26, paint(INK, 0.35)), 0, 0.13, 0));
@@ -106,6 +112,7 @@ const make = {
 // in the order Drew took them up: name, question, size on the desk, address of its page (if it has one)
 const TOYS = [
   ['magic', 'Can nine squares make a magic square?', 1.12, '/magic-squares/'],
+  ['shell', 'Can a seashell grow into a knot?', 1.08, '/knotted-shell/'],
   ['box', 'Is there a perfect box?', 0.95, '/perfect-box/'],
   ['lens', 'How many copies of one light can gravity make?', 1.12, '/gravity-lens/'],
   ['dwarf', 'What bent the light in October 2018?', 0.95, '/hidden-star/'],
@@ -145,7 +152,7 @@ export default function mount(root) {
   s.onSize = (w, h) => {
     const cols = w > 1180 ? 5 : w > 860 ? 4 : w > 560 ? 3 : 2, cell = w / cols;
     unit = clamp(cell / 3.55, 44, 74);
-    const rows = Math.ceil(13 / cols), top = head.offsetTop + head.offsetHeight + unit * 0.55, rowH = unit * 3.05 + (cols === 2 ? 92 : 58), need = top + rows * rowH + 40;
+    const rows = Math.ceil(TOYS.length / cols), top = head.offsetTop + head.offsetHeight + unit * 0.55, rowH = unit * 3.05 + (cols === 2 ? 92 : 58), need = top + rows * rowH + 40;
     if (Math.abs(hub.clientHeight - need) > 2 && need > innerHeight) { hub.style.height = need + 'px'; } else if (need <= innerHeight) hub.style.height = innerHeight + 'px';
     s.h = h = hub.clientHeight; s.renderer.setSize(w, h, false);
     cam.left = -w / 2 / unit; cam.right = w / 2 / unit; cam.top = h / 2 / unit; cam.bottom = -h / 2 / unit; cam.updateProjectionMatrix();
@@ -154,7 +161,7 @@ export default function mount(root) {
     const key = cols + 'x' + Math.round(w / 40); if (key === laid) return; laid = key;
     const free = Math.max(0, (h - top - rows * rowH) / 2);
     toys.forEach((t, i) => {
-      const r = i / cols | 0, n = r === rows - 1 ? 13 - r * cols : cols, c = i % cols;
+      const r = i / cols | 0, n = r === rows - 1 ? TOYS.length - r * cols : cols, c = i % cols;
       const [x, z] = toTable(w / 2 + (c - (n - 1) / 2) * cell * 0.96 + Math.sin(i * 5.1) * cell * 0.05, top + free + (r + 0.52) * rowH + Math.cos(i * 3.3) * 7);
       t.x = x; t.z = z; t.vx = t.vz = 0;
     });
@@ -180,7 +187,7 @@ export default function mount(root) {
   s.onFrame = (dt, now) => {
     if (held && from.tx !== undefined && moved > 5) { held.vx = clamp((from.tx - held.x) * 14, -26, 26); held.vz = clamp((from.tz - held.z) * 14, -26, 26); }
     for (const t of toys) { t.x += t.vx * dt; t.z += t.vz * dt; const k = Math.exp(-dt * 4.5); t.vx *= k; t.vz *= k; const L = lim.x0 + t.r, R = lim.x1 - t.r, T = lim.z0 + t.r, B = lim.z1 - t.r; if (t.x < L) { t.x = L; t.vx *= -0.4; } if (t.x > R) { t.x = R; t.vx *= -0.4; } if (t.z < T) { t.z = T; t.vz *= -0.4; } if (t.z > B) { t.z = B; t.vz *= -0.4; } }
-    for (let i = 0; i < 13; i++) for (let j = i + 1; j < 13; j++) {
+    for (let i = 0; i < toys.length; i++) for (let j = i + 1; j < toys.length; j++) {
       const a = toys[i], b = toys[j], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1e-3, o = a.r + b.r - d; if (o <= 0) continue;
       const nx = dx / d, nz = dz / d, wa = a === held ? 0 : b === held ? 1 : 0.5; a.x -= nx * o * wa; a.z -= nz * o * wa; b.x += nx * o * (1 - wa); b.z += nz * o * (1 - wa);
       const v = (a.vx - b.vx) * nx + (a.vz - b.vz) * nz; if (v > 0) { a.vx -= nx * v * 0.9; a.vz -= nz * v * 0.9; b.vx += nx * v * 0.9; b.vz += nz * v * 0.9; if (v > 4) b.hop = Math.max(b.hop, 0.4); }
