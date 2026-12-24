@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { stage, home, clamp, mix, ease, calm, drawn } from './kit.js';
 import { RING, DOTS, LINEDIR, FITS, TOUCH, rad, taper, tube, skins } from './shellform.js';
+import { pourSection, mountPour } from './pour.js';
 
 const NEVER = 10.28, N = RING.length;
 
@@ -33,9 +34,10 @@ export default function mount(root) {
         <div class="s-after" hidden><p>Count the dots from the thin end and they go 1, 2, 3, 4. Along the line they go <b>3, 1, 4, 2</b>.</p><p>To hit the line in that order, the shell has to swing around itself three times, half a turn each. Every half-turn makes it longer, and longer means wider. Past 10.28° it’s too wide to make the last one.</p></div>
         <p class="s-warm" role="status"></p><button type="button" class="s-show">Show me</button></div>
     </section>
+    ${pourSection}
     <section class="end s-end"><svg class="s-tide" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V46C90 12 170 70 290 44S470 8 610 40s210 40 330 8 180-30 260-6v48z" fill="#fff"/><path d="M0 90V58C90 26 170 82 290 57S470 22 610 53s210 40 330 9 180-30 260-6v34z" fill="#568391"/></svg>
-      <h2>So how steep can it be?</h2><p>At least 9.2°, because here it is. Less than 10.28°, because there’s a proof. Somewhere in that last degree is the real answer, and nobody has found it yet.</p><p>The same proof works for most other simple knots, and for ropes. Tie this knot in a rope and you need at least 10.4 times as much length as width.</p>
-      <p class="out"><a href="https://doi.org/10.5281/zenodo.25583270">Read the paper</a><a href="https://github.com/drew2apps/knotted-cones">Code and proofs</a><a href="/perfect-box/">Next: build a perfect box</a></p></section></div>`;
+      <h2>So how steep can a shell be?</h2><p>At least 9.2°, because here it is. Less than 10.28°, because there’s a proof. Somewhere in that last degree is the real answer, and nobody has found it yet.</p><p>The same proof works for most other simple knots, and for ropes. Tie this knot in a rope and you need at least 10.4 times as much length as width.</p>
+      <p class="out"><a href="https://doi.org/10.5281/zenodo.25583270">Read the shell paper</a><a href="https://github.com/drew2apps/knotted-cones">Code and proofs</a><a href="/perfect-box/">Next: build a perfect box</a></p></section></div>`;
   const $ = (q) => root.querySelector(q);
 
   // ---------- 1. the beach ----------
@@ -114,5 +116,6 @@ export default function mount(root) {
     const flat = off() < 12; tags.forEach((el, i) => { v3.copy(DOTS[i]).applyMatrix4(pivot.matrixWorld).project(eye); el.style.transform = `translate(${(v3.x + 1) / 2 * G.w}px,${(1 - v3.y) / 2 * G.h}px)`; el.style.opacity = flat ? 0 : 1; });
   };
   feel(); s.start(); L.start();
-  return () => { s.dispose(); L.dispose(); };
+  const done = mountPour(root, turnable);
+  return () => { s.dispose(); L.dispose(); done(); };
 }

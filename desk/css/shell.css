@@ -4,9 +4,9 @@ body{background:#1b1a1f;color:#fff3ec;font-size:19px}
 .shell h1,.shell h2{font:400 clamp(42px,min(5.4vw,9.4vh),88px)/.98 "Shrikhand",Figtree,serif;letter-spacing:-.01em}
 .shell h2{font-size:clamp(38px,4.8vw,72px);line-height:1.02}
 .holder,.holder canvas{position:absolute;inset:0;width:100%;height:100%}.holder canvas{cursor:grab;touch-action:pan-y}.holder canvas:active{cursor:grabbing}
-.s-beach,.s-line{position:relative;overflow:hidden;min-height:max(100vh,740px);padding:84px max(20px,3.4vw) 30px}
+.s-beach,.s-line,.s-pour{position:relative;overflow:hidden;min-height:max(100vh,740px);padding:84px max(20px,3.4vw) 30px}
 .s-beach{display:flex;flex-direction:column;justify-content:space-between;gap:14px}
-.s-beach>:not(.holder),.s-line>:not(.holder){position:relative;z-index:1}
+.s-beach>:not(.holder),.s-line>:not(.holder),.s-pour>:not(.holder){position:relative;z-index:1}
 .s-beach header{max-width:min(46vw,680px);pointer-events:none}.s-beach header p{max-width:27em;margin-top:20px;font-weight:500}
 .s-dial{width:min(40vw,520px)}
 .s-say{min-height:7em;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:26px;align-content:end;align-items:center}
@@ -25,6 +25,10 @@ body{background:#1b1a1f;color:#fff3ec;font-size:19px}
 .s-end{position:relative;background:#568391;color:#fff;padding:90px max(20px,3.4vw) 110px}.s-end p{max-width:34em;margin-top:20px;font-size:21px}.s-end .out{max-width:none}.s-tide{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:clamp(40px,7vw,90px);z-index:2}
 .s-line{padding-bottom:120px}
 .s-line .holder canvas{touch-action:none}
-@media(max-width:900px){.s-beach header,.s-dial,.s-tell p{max-width:none;width:100%}.s-beach{padding-top:84px;min-height:0;gap:0}.s-beach .holder,.s-line .holder{position:relative!important;inset:auto;width:auto;margin:0 calc(-1*max(20px,3.4vw))}
+.s-pour{background:#ffc043;color:#3c0713;display:flex;align-items:center;justify-content:flex-end;padding-bottom:130px}.s-pour .s-tell{width:min(40vw,540px);max-width:none}.s-pour .s-tell a{pointer-events:auto}
+.s-tell .s-count{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:22px;min-height:6.4em;align-content:start;margin-top:26px}.s-count b{grid-row:1/3;font:400 clamp(72px,6.6vw,104px)/.9 "Shrikhand",serif;min-width:.75em}.s-count strong{font:400 28px/1.1 "Shrikhand",serif}.s-count span{font-size:18px;line-height:1.4;margin-top:6px}
+.s-pour .s-next{margin-top:4px;min-height:50px;padding:0 24px;border:0;border-radius:25px;font-weight:800;cursor:pointer}.s-pour .out{margin-top:24px!important}
+@media(max-width:900px){.s-beach header,.s-dial,.s-tell p{max-width:none;width:100%}.s-beach{padding-top:84px;min-height:0;gap:0}.s-beach .holder,.s-line .holder,.s-pour .holder{position:relative!important;inset:auto;width:auto;margin:0 calc(-1*max(20px,3.4vw))}
 .s-beach .holder{order:1;height:min(98vw,560px);-webkit-mask:linear-gradient(transparent,#000 9%,#000 86%,transparent);mask:linear-gradient(transparent,#000 9%,#000 86%,transparent)}.s-dial{order:2}.s-say{min-height:9.4em;column-gap:18px}.s-say b{font-size:56px;min-width:2.5em}
-.s-line{flex-direction:column;align-items:stretch;padding-top:80px;min-height:0;padding-bottom:110px}.s-tell{display:contents}.s-line .holder{order:1;height:min(104vw,600px)}.s-tell .s-warm{order:2;margin-top:0}.s-show{order:3;align-self:start}.s-line h2,.s-line p,.s-show{position:relative;z-index:1}}
+.s-line{flex-direction:column;align-items:stretch;padding-top:80px;min-height:0;padding-bottom:110px}.s-tell{display:contents}.s-line .holder{order:1;height:min(104vw,600px)}.s-tell .s-warm{order:2;margin-top:0}.s-show{order:3;align-self:start}.s-line h2,.s-line p,.s-show{position:relative;z-index:1}
+.s-pour{flex-direction:column;align-items:stretch;padding-top:80px;min-height:0}.s-pour .holder{order:3;height:min(92vw,560px)}.s-pour h2{order:1}.s-pour p{order:2}.s-tell .s-count{order:4;margin-top:0}.s-pour .s-next{order:5;align-self:start}.s-pour .s-next~p{order:6}}

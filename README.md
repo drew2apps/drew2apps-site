@@ -42,7 +42,7 @@ Each page is `desk/js/<name>.js`, with its own colours and typeface in `desk/css
 
 | Page | File | Where the data comes from |
 |---|---|---|
-| `/knotted-shell/` | `shell.js`, `shellform.js`, `shelldata.js` | `knotted-cones` repo: `certificate/cone_48.json` (the 9.2° shell) and `search/results` (its one hidden line, and the 9.4° search). Angles are the paper's ball-swept ones |
+| `/knotted-shell/` | `shell.js`, `shellform.js`, `shelldata.js` | `knotted-cones` repo: `certificate/cone_48.json` (the 9.2° shell) and `search/results` (its one hidden line, and the 9.4° search). Angles are the paper's ball-swept ones. The icing (`pour.js`) is Figure 1 of Zenodo 25586624, `pouring-knots` repo |
 | `/perfect-box/` | `box.js`, `floors.js` | `perfect-cuboid-census` repo: `base_census_100.jsonl`, `second_step_open_100.txt`, `peschmann_comparison.txt` |
 | `/hidden-star/` | `dwarf.js` | Zenodo 25200271, Table 2 (companion-kinematics fit). The path is computed from it and gives the paper's closest approach, 0.18 on 10 October 2018 |
 | `/code-198/` | `seal.js` | Zenodo 25199787, sections 2 and 3 |
