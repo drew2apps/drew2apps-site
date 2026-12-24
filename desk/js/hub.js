@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../lib/RoundedBoxGeometry.js';
 import { stage, paint, drawn, clamp, calm } from './kit.js';
-import { shapes, cheeseMaterial } from './cheeseform.js';
+import { shapes, cheeseMaterial, dress } from './cheeseform.js';
 import { tube, skins, taper, RING } from './shellform.js';
 
 const RED = '#e5261f', BLUE = '#1f4fe0', WHITE = '#fffdf5', INK = '#17130f', GREEN = '#0c8f56', PINK = '#ff86b3', SKY = '#79c7ff', ORANGE = '#ff7a1a', WOOD = '#d99a56';
@@ -109,9 +109,8 @@ const make = {
     g.add(put(cyl(0.24, 0.24, 0.06, paint('#d6552b', 0.3, 0.6)), 0.12, 0.2, 0.1, 0.2, 0, 0.15), put(cyl(0.24, 0.24, 0.06, paint('#d6552b', 0.3, 0.6)), 1.25, 0.03, 0.72));
   },
   cheese(g) { // a wheel with a slice out, from its page
-    const geo = shapes(true)[0], one = (name, v) => geo.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(v), v.length));
-    one('aPaste', new THREE.Color('#ffcf3f').toArray()); one('aLook', [0, 1, 0, 0.3]);
-    const o = new THREE.InstancedMesh(geo, cheeseMaterial(2), 1); o.setMatrixAt(0, new THREE.Matrix4()); o.setColorAt(0, new THREE.Color(RED)); o.castShadow = o.receiveShadow = true; o.scale.setScalar(2.75); o.rotation.y = -1.05; g.add(o);
+    const o = dress(shapes(true)[0], [{ h: 48, look: { skin: RED, inside: '#ffcf3f', vein: 0, extra: 2, blot: 0, pattern: 0, bit: 0, bitColor: RED } }], cheeseMaterial(2));
+    o.setMatrixAt(0, new THREE.Matrix4()); o.castShadow = o.receiveShadow = true; o.scale.setScalar(2.75); o.rotation.y = -1.05; g.add(o);
   },
 };
 

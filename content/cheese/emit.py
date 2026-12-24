@@ -5,6 +5,8 @@ import json,re,sys,os
 from collections import Counter,defaultdict
 from merge import rows,fold,DATA
 from docs import DOC,NEW
+import traits as T
+DESC={x['href'].rstrip('/').split('/')[-1].lower():x['description'] or '' for x in json.load(open(os.path.join(DATA,'dmi.json')))}
 P=json.load(open(os.path.join(DATA,'papers.json')))
 OUT=sys.argv[1]
 for a,b in [('serra-da-estrela-dop','serra-da-estrela'),('crottin-du-chavignol','crottin-de-chavignol'),('le-roule','roule'),('le-brin','brin'),('sraffordshire-organic','staffordshire-organic'),('gruyere','le-gruyere-aop'),('comte-12-months','comte'),('comte-18-months','comte')]:
@@ -39,28 +41,31 @@ for a,cs in {'Rest of Europe':'Belgium|Portugal|Greece|Finland|Norway|Croatia|Hu
 # ---- milk
 MILK=[('cow',r'\bcow'),('goat','goat'),('sheep','sheep|ewe'),('buffalo','buffalo'),('other','yak|camel|mare|donkey|moose|reindeer')]
 PLANT=r'cashew|macadamia|\bnut cheese|\bbliss\b|blissful|slices of bliss'
-KIND=['Blue','White and fluffy','Washed and stinky','Natural rind','Pecorino family','Cheddar family','Gouda family','Swiss style','Parmesan family','Stretchy','Brined','Fresh','Whey','Processed','Made from plants','Everything else']
+KIND=['Blue','White and fluffy','Washed and stinky','Natural rind','Pecorino family','Cheddar family','Gouda family','Swiss style','Parmesan family','Stretchy','Brined','Fresh','Whey','Processed','Made from plants','Soft and plain','Firm and plain']
 K={k:i for i,k in enumerate(KIND)}
 def kind(r):
-    t,f,rd,n=r['type'],r['family'],r['rind'],fold(r['name'])
+    t,f,rd,n,s=r['type'],r['family'],r['rind'],fold(r['name']),r['slug']
+    if s in T.HAND and T.HAND[s][0] in K: return T.HAND[s][0]
     if r.get('vegan') or re.search(PLANT,n): return 'Made from plants'
-    if 'blue-veined' in t or f in('Blue','Gorgonzola') or re.search(r'\b(blue|bleu|gorgonzola)\b(?!.*(clouds|monday))',n) and not re.search('bluebell|blue clouds|blue monday',n): return 'Blue'
-    if 'processed' in t and not re.search('washed|natural|bloomy|mold',rd) and 'unpast' not in r['milk']: return 'Processed'
-    if f=='Cheddar' or 'cheddar' in n: return 'Cheddar family'
-    if f=='Gouda' or 'gouda' in n: return 'Gouda family'
+    if s not in T.NOT_BLUE and ('blue-veined' in t or f in('Blue','Gorgonzola') or re.search(r'\b(blue|bleu|gorgonzola)\b',n) and not re.search('bluebell|blue clouds|blue monday',n)): return 'Blue'
+    if 'processed' in n or s in('kiri','cold-pack','marbled-cheeses','amul-cheese-spread','pasteurized-processed','catupiry'): return 'Processed'
+    if f=='Cheddar' and 'bierkase' not in n or 'cheddar' in n: return 'Cheddar family'
+    if f=='Gouda' or re.search(r'gouda|\bedam\b|babybel',n): return 'Gouda family'
     if re.search('halloumi|hellim',n): return 'Brined'
     if f in('Pasta filata','Mozzarella') or re.search('mozzarella|caciocavallo|provolone|scamorza|burrata|fior di latte|oaxaca',n): return 'Stretchy'
     if f=='Parmesan' or re.search('parmesan|parmigiano|grana padano',n): return 'Parmesan family'
     if f in('Swiss Cheese','Gruyere') or re.search('emment|gruyere|comte|bergkase|alpkase',n): return 'Swiss style'
     if f=='Pecorino' or 'pecorino' in n: return 'Pecorino family'
-    if f=='Feta' or 'brined' in t or re.search('beyaz|\\bfeta\\b|halloumi',n): return 'Brined'
-    if t.strip()=='whey' or 'ricotta' in n or ('whey' in t and not rd): return 'Whey'
+    if f=='Feta' or re.search('beyaz|\\bfett?a\\b',n): return 'Brined'
     if 'washed' in rd or 'smear' in t: return 'Washed and stinky'
+    if 'ricotta' in n or t.strip()=='whey' or ('whey' in t and not rd): return 'Whey'
     if 'bloomy' in rd or f in('Brie','Camembert') or re.search(r'\b(brie|camembert)\b',n) or 'mold ripened' in rd or ('soft-ripened' in t and 'natural' not in rd): return 'White and fluffy'
+    if 'brined' in t: return 'Brined'
     if 'fresh' in t or f=='Cottage' or re.search(r'\bchevre\b|cream cheese',n): return 'Fresh'
     if 'whey' in t: return 'Whey'
     if 'natural' in rd or 'cloth' in rd: return 'Natural rind'
-    return 'Everything else'
+    if 'processed' in t: return 'Processed'
+    return 'Soft and plain' if re.search('soft',t) and not re.search('hard|firm',t) else 'Firm and plain'
 def typical(r,k):
     t,rd,f=r['type'],r['rind'],r['family']; m=[]; src=[]
     def add(ks,*p):
@@ -79,7 +84,7 @@ def typical(r,k):
     if k=='Pecorino family': add('lactis thermo casei','20227601')
     if k=='Fresh' and f=='Cottage': add('thermo lactis','34208094')
     if 'bloomy' in rd or k=='White and fluffy': add('cam geo','24670012')
-    if 'washed' in rd or 'smear' in t: add('brevi deb geo glut coryn','26082119')
+    if ('washed' in rd or 'smear' in t) and k!='Swiss style': add('brevi deb geo glut coryn','26082119')
     if 'natural' in rd and not re.search('fresh|brined|whey',t) and k in('Natural rind','Blue','Cheddar family','Swiss style','Pecorino family') and 'waxed' not in rd: add('deb staph penic brevi brachy scop','25036636')
     return m,src
 doc={}
@@ -98,36 +103,68 @@ def combo(ks,x,ps):
     k=(tuple(ks),x,tuple(ps))
     if k not in ci: ci[k]=len(combos); combos.append([' '.join(ks),x,[pid(p) for p in ps]])
     return ci[k]
-# 0 wheel 1 drum 2 log 3 pyramid 4 ball 5 heart 6 block 7 square 8 pear 9 small round
-SHAPES={'Blue':[1,1,0],'White and fluffy':[9,9,1,7],'Washed and stinky':[9,7,0,9],'Natural rind':[0,0,1,2,9],'Pecorino family':[0,1],'Cheddar family':[1,1,6],'Gouda family':[0],'Swiss style':[0],'Parmesan family':[1],'Stretchy':[4,8],'Brined':[6],'Fresh':[4,9,2],'Whey':[1,4],'Processed':[6,7],'Made from plants':[9,2],'Everything else':[0,1,6,9]}
-def shape(r,k):
-    n=fold(r['name']); h=sum(map(ord,n))
-    for w,s in [('pyramid|valencay|pouligny',3),('log|buche|sainte maure|roule|rouleau|bucheron|stick|string',2),('ball|boule|edam|mimolette|mozzarella|burrata|bocconcini|kugel|boerenkaas ball|crottin|button',4),('heart|coeur|neufchatel',5),('brick|block|feta|halloumi|slices|bar$',6),('square|carre|pave|taleggio|robiola|pont l',7)]:
-        if re.search(r'\b(%s)'%w,n): return s
-    if n in('provolone','caciocavallo','scamorza') or re.search('provolone|caciocavallo|scamorza',n): return 8
-    o=SHAPES[k]; return o[h%len(o)]
+def words(x): return ', '.join(w.strip() for w in re.split(', | and ',x) if w.strip())
+SYNDROP=re.compile(r'lactose|soy|gluten',re.I)
+def alias(r):
+    o=[]
+    for a in re.split(r',|;|/',r['syn']):
+        a=a.strip(' ()'); f=fold(a)
+        if 2<len(a)<40 and f and f not in fold(r['name']) and not SYNDROP.search(a) and f not in map(fold,o): o.append(a)
+    if T.ALSO.get(r['slug']): o.insert(0,T.ALSO[r['slug']])
+    return ', '.join(o[:8])
+def traits(r,k):
+    s,text=r['slug'],DESC.get(r['slug'],''); h=T.HAND.get(s); bit,wrap=T.extras_from(r['name'],r['syn'],r['rind'],text)
+    if h: sh,size,skin,ins,pat,ex=h[1:]; sh=sh; bit=bit if s in() else None; wrap=None
+    else:
+        sh=T.shape_from(r['name'],text); d=T.PLAIN[k]
+        size=T.SIZE[sh] if sh else d[1]
+        if sh=='wheel' and k in('Swiss style','Gouda family'): size=1.1
+        if sh in('drum','wheel') and k in('White and fluffy','Washed and stinky') : size=.75; sh='round' if sh=='wheel' else 'drum'
+        if not sh: sh=d[0]
+        if k=='Cheddar family' and not T.shape_from(r['name'],text) and 'cloth' in r['rind']: sh,size='drum',1
+        if re.search(r'\b(baby|mini|petit|petite|button|small)\b',fold(r['name'])): size*=.65
+        skin=ins=pat=ex=''
+        if 'wax' in r['rind'] or 'wax' in text:
+            for _,p,c in T.WAX:
+                if re.search(p,text,re.I): skin=c; break
+        if wrap and not skin: skin,pat=wrap[1],wrap[2]
+        if re.search(r'line of (?:edible |vegetable )?ash|layer of (?:edible |vegetable |\w+ )?ash|ash (?:line|layer|vein|ribbon|running|through)',text,re.I): ex='ash line'
+        if re.search(r'(?:large|big|small|irregular|round|many|tiny|characteristic|with|walnut)[^.]{0,25}\b(?:holes|eyes)\b',text,re.I) and k!='Blue': ex='holes'
+        if re.search(r'baskets?[- ]?(?:weave|pattern|mark|impress)|herringbone|zig-?zag|woven pattern',text,re.I): pat='zigzag'
+    lo,hi=T.AGE.get(s) or T.age_from(text)
+    if k in('Fresh','Whey') and lo>60 and 'salata' not in s: lo=hi=0
+    star=T.STARS.index(s if s in T.STARS else '+')+1 if s in T.STARS else 0
+    return T.S[sh],round(size,2),skin,ins,['','cloth','zigzag','leaf','wrinkle','stripes','dots'].index(pat),['','ash line','holes'].index(ex),[bit[0],bit[1],bit[2]] if bit else 0,wrap[0] if wrap else '',lo,hi,star
 clist=[];cidx={}
 def cid(c):
     if c not in cidx: cidx[c]=len(clist); clist.append(c)
     return cidx[c]
 rowsout=[];cnt=Counter();st=Counter()
 for s,r in sorted(rows.items(),key=lambda kv:fold(kv[1]['name'])):
-    k=kind(r); mk=sum(1<<i for i,(n,p) in enumerate(MILK) if re.search(p,r['milk'].lower())); 
+    r.update({a:b for a,b in T.FILL.get(s,{}).items() if not r[a] or s=='casu-marzu'}); k=kind(r); home=T.HOME.get(s); mk=sum(1<<i for i,(n,p) in enumerate(MILK) if re.search(p,r['milk'].lower())); 
     if k=='Made from plants': mk=32
-    cs=countries(r['country']); raw=2 if 'unpasteurized' in r['milk'] and 'or un' not in r['milk'] else 1 if 'pasteurized' in r['milk'] and 'or un' not in r['milk'] else 0
+    cs=countries(r['country'])
+    if home: cs=[home]+[c for c in cs if c!=home]
+    if 'Canada' in cs and r['region']=='Lombardy': cs=['Canada']
+    raw=2 if 'unpasteurized' in r['milk'] and 'or un' not in r['milk'] else 1 if 'pasteurized' in r['milk'] and 'or un' not in r['milk'] else 0
     d=doc.pop(s,None)
     if d: status,co=2,combo(*d)
     else:
         m,src=typical(r,k); status,co=(1,combo(m,'',src)) if m else (0,-1)
     typ=', '.join(x for x in r['type'].split(', ') if x not in('artisan','blue-veined','brined','whey','processed') )
-    fat=r['fat'] if re.fullmatch(r'[\d.\-– ]+%',r['fat']) else ''
-    rowsout.append([r['name'],s if s[0]!='+' else '',mk,[cid(c) for c in cs],K[k],status,co,shape(r,k),raw,1 if r['veg'] in('yes','true') else 0,typ,r['rind'],r['texture'].replace(' and ',', '),r['colour'],r['flavour'],r['aroma'],r['region'][:60],fat])
+    sh,size,skin,ins,pat,ex,bit,wrap,lo,hi,star=traits(r,k)
+    rowsout.append([r['name'],s if s[0]!='+' else '',mk,[cid(c) for c in cs],K[k],status,co,raw,typ,r['rind'],words(r['texture']),words(r['colour']),words(r['flavour']),words(r['aroma']),r['region'][:60] if r['region']!='Lombardy' or 'Italy' in cs else '',alias(r),[sh,size,skin,ins,pat,ex],bit,wrap,lo,hi,star])
     cnt[k]+=1; st[status]+=1
 print(len(rowsout),cnt,st,'unused docs',list(doc)); print('combos',len(combos),'papers',len(papers),'countries',len(clist))
 print('no area',[c for c in clist if c not in AREA]); print('no milk',sum(1 for r in rowsout if r[2]==0),'no country',sum(1 for r in rowsout if not r[3]))
 # the rind time-lapse and oddities cite these too
 extra={p:pid(p) for p in ['25036636','26082119','20655414','35984584','34648730','42785314','24670012']}; print(extra)
 J=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
-open(OUT,'w').write('// Written by content/cheese/emit.py. Do not edit by hand.\n// Row: name, cheese.com address, milk bits, countries, kind, microbe status (2 found, 1 usual for the kind, 0 nothing), microbe set, shape, raw milk (2 raw, 1 pasteurised), vegetarian, type, rind, texture, colour, flavour, aroma, region, fat\n'
+open(OUT,'w').write('// Written by content/cheese/emit.py. Do not edit by hand.\n// Row: name, cheese.com address, milk bits, countries, kind, microbe status (2 found, 1 usual for the kind, 0 nothing), microbe set, raw milk (2 raw, 1 pasteurised), type, rind, texture, colour, flavour, aroma, region, other names, look [shape, size, rind colour, inside colour, pattern, 1 ash line 2 holes], bits [name, 1 inside 2 outside, colour], wrap, youngest and oldest age in days, fame\n'
  f'export const KINDS={J(KIND)};\nexport const COUNTRIES={J(clist)};\nexport const AREAS={J([AREA.get(c,"") for c in clist])};\nexport const PAPERS={J(papers)};\nexport const SETS={J(combos)};\nexport const ROWS=[\n'+',\n'.join(map(J,rowsout))+'\n];\n')
 print(os.path.getsize(OUT))
+from collections import Counter as _C
+if os.environ.get('SHOW'):
+    inv={v:k for k,v in T.S.items()}
+    print('shapes',_C(inv[r[16][0]] for r in rowsout),'aged',sum(1 for r in rowsout if r[19]),'bits',_C(r[17][0] for r in rowsout if r[17]),'wraps',_C(r[18] for r in rowsout if r[18]),'alias',sum(1 for r in rowsout if r[15]),'lookalikes',max(_C(json.dumps([r[16],r[17],r[11],r[9]]) for r in rowsout).values()))
+    print('hand missing',[k for k in T.HAND if k not in rows],'star missing',[k for k in T.STARS if k not in rows],'home missing',[k for k in T.HOME if k not in rows])

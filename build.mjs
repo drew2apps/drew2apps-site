@@ -77,7 +77,7 @@ const IDEAS = [
     text: "In 1866 the French army in Mexico cabled Napoleon III in numbers, and an American clerk copied all 85 of them. Match the four numbers that repeat to the French words that repeat, and watch the rest of the code fall into place.",
     links: [[DOI + "25224729", "Read the paper"]] },
   { page: "cheese", url: "/cheese/", title: "What's living in your cheese?", question: "What's living in your cheese?", theme: "#4a1030",
-    text: "Every cheese is a crowd of bacteria, yeasts and moulds. Pick from 1,938 cheeses, cut one open and see who lives there. Then watch a rind get taken over, one day at a time.",
+    text: "Nearly every cheese is a crowd of bacteria, yeasts and moulds. Pick from 1,938 cheeses, see what makes each one different, then zoom in until you meet who lives there.",
     links: [["https://doi.org/10.1016/j.cell.2014.05.041", "Read the rind study"], ["https://www.cheese.com", "cheese.com"]] },
 ];
 const deskPage = ({ page, url, title, description, theme, plain }) => `<!doctype html>
