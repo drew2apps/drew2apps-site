@@ -9,6 +9,7 @@
 | `/gravity-lens/` | How many copies of one light can gravity make? | `desk/js/lens.js` |
 | `/saturn/` | Saturn won't give a straight answer | `desk/js/saturn.js` |
 | `/police-telegram/` | What did the police wire say? | `desk/js/wire.js` |
+| `/cheese/` | What's living in your cheese? | `desk/js/cheese.js` |
 
 Toys without a page yet link to their paper (`MORE` in `desk/js/hub.js`). To add a page, follow the note above `IDEAS` in `build.mjs`.
 
@@ -43,6 +44,7 @@ Each page is `desk/js/<name>.js`, with its own colours and typeface in `desk/css
 | Page | File | Where the data comes from |
 |---|---|---|
 | `/knotted-shell/` | `shell.js`, `shellform.js`, `shelldata.js` | `knotted-cones` repo: `certificate/cone_48.json` (the 9.2° shell) and `search/results` (its one hidden line, and the 9.4° search). Angles are the paper's ball-swept ones. The icing (`pour.js`) is Figure 1 of Zenodo 25586624, `pouring-knots` repo |
+| `/cheese/` | `cheese.js` (board and panel), `cheeseform.js` (3D cheeses), `cheesecast.js` (the microbes), `cheeselab.js` (the rind), `cheesedata.js` (generated) | cheese.com facts through github.com/dmi3kno/cheese and TidyTuesday 2024-06-04; microbes from PubMed papers, matched by hand in `content/cheese/docs.py`. "Found" means a paper tested that cheese; "usual" is by type, rules in `content/cheese/emit.py`. The rind order is from Wolfe et al. 2014; the shares drawn are illustrative |
 | `/perfect-box/` | `box.js`, `floors.js` | `perfect-cuboid-census` repo: `base_census_100.jsonl`, `second_step_open_100.txt`, `peschmann_comparison.txt` |
 | `/hidden-star/` | `dwarf.js` | Zenodo 25200271, Table 2 (companion-kinematics fit). The path is computed from it and gives the paper's closest approach, 0.18 on 10 October 2018 |
 | `/code-198/` | `seal.js` | Zenodo 25199787, sections 2 and 3 |

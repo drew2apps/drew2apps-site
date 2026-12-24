@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from '../lib/RoundedBoxGeometry.js';
 import { stage, paint, drawn, clamp, calm } from './kit.js';
+import { shapes, cheeseMaterial } from './cheeseform.js';
 import { tube, skins, taper, RING } from './shellform.js';
 
 const RED = '#e5261f', BLUE = '#1f4fe0', WHITE = '#fffdf5', INK = '#17130f', GREEN = '#0c8f56', PINK = '#ff86b3', SKY = '#79c7ff', ORANGE = '#ff7a1a', WOOD = '#d99a56';
@@ -107,6 +108,11 @@ const make = {
     const m = paint('#c9ced6', 0.3, 0.75); m.side = THREE.DoubleSide; const b = new THREE.Mesh(new THREE.LatheGeometry(new THREE.SplineCurve(pts).getPoints(60), 60), m); b.castShadow = b.receiveShadow = true; g.add(b);
     g.add(put(cyl(0.24, 0.24, 0.06, paint('#d6552b', 0.3, 0.6)), 0.12, 0.2, 0.1, 0.2, 0, 0.15), put(cyl(0.24, 0.24, 0.06, paint('#d6552b', 0.3, 0.6)), 1.25, 0.03, 0.72));
   },
+  cheese(g) { // a wheel with a slice out, from its page
+    const geo = shapes(true)[0], one = (name, v) => geo.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(v), v.length));
+    one('aPaste', new THREE.Color('#ffcf3f').toArray()); one('aLook', [0, 1, 0, 0.3]);
+    const o = new THREE.InstancedMesh(geo, cheeseMaterial(2), 1); o.setMatrixAt(0, new THREE.Matrix4()); o.setColorAt(0, new THREE.Color(RED)); o.castShadow = o.receiveShadow = true; o.scale.setScalar(2.75); o.rotation.y = -1.05; g.add(o);
+  },
 };
 
 // in the order Drew took them up: name, question, size on the desk, address of its page (if it has one)
@@ -125,6 +131,7 @@ const TOYS = [
   ['bowl', 'Why is a beggar’s poem in a cipher book?', 0.9, '/beggars-poem/'],
   ['ruler', 'What did the consul tell Lord Lyons?', 0.95, '/lord-lyons/'],
   ['cable', 'Can you rebuild a code from one cable?', 0.9, '/one-cable/'],
+  ['cheese', 'What’s living in your cheese?', 1, '/cheese/'],
 ];
 
 export default function mount(root) {
