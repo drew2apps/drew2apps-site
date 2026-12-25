@@ -304,5 +304,86 @@ export const PAPERS = [
    "Military Archives of Ireland"
   ],
   "abstract": "<p>The intelligence files of Michael Collins’s General Headquarters (GHQ), now the Collins Papers in the Military Archives of Ireland, and Florence O’Donoghue’s papers in the National Library of Ireland (NLI MS 31,229 and 31,230) hold enemy ciphertexts that the Irish Republican Army (IRA) intercepted in 1920–1921, many of them marked as unread. A page-by-page search of 24 Collins Papers files and of the NLI folders found 24 cipher items, of which 22 survive as ciphertext. Eleven are now read with certainty. Six are police wires in the Royal Irish Constabulary (RIC) letter cipher, a reciprocal keyword substitution whose construction and three-letter dummy rule are set out in a GHQ letter of 22 January 1921. Five are new readings: the County Inspector at Nenagh to the office of District Inspector Biggs at Newport two days after Biggs was killed, keyword PASTURE, a message GHQ itself “could do nothing with”; a Nenagh wire under BUDAPESTH; a question-and-answer pair between Strokestown and Elphin under ATHLONE; and a wire of 28 October 1921 about a wireless aerial under MICHAEL. The sixth, the Gowna wire of May 1920, was first read by Cyphersolver and is confirmed. A police figure-cipher wire from Skibbereen reads under the table of 1 August 1921. Four British army messages of December 1921 are Playfair: three under the keyword HALCYON, broken by scoring two messages jointly, and one under a second square. Each certain reading is tested against random keys. The note also gives two probable or partial readings, a gist that cannot be tested, a list of what remains unbroken, a keyword chronology, and transcriptions, keys and scripts.</p>"
+ },
+ {
+  "slug": "slow-decoy-bistable-switch-index-theorem",
+  "title": "When does one slow decoy create a purely imaginary eigenvalue pair in a bistable switch? An index theorem and regular switches",
+  "date": "2026/12/25",
+  "url": "https://doi.org/10.5281/zenodo.25618085",
+  "doi": "10.5281/zenodo.25618085",
+  "shared": true,
+  "code": "https://github.com/drew2apps/inert-decoys",
+  "keywords": [
+   "Hopf bifurcation",
+   "dual futile cycle",
+   "multisite phosphorylation",
+   "chemical reaction network theory",
+   "computer-assisted proof",
+   "bistable switch",
+   "relaxation oscillation",
+   "index theorem",
+   "MAPK"
+  ],
+  "abstract": "Add to a mass-action network an inert decoy: a conserved species Z that binds one species X and does nothing else. Say X fires if some decoy gives a purely imaginary eigenvalue pair. The characteristic polynomial with the decoy is an exact rank-one update of that of the core, whose second polynomial is the core with X clamped; this gives a frequency-domain criterion with explicit binder parameters. We prove an index theorem: if X lies in a conservation law and neither the core nor the core with X clamped has an eigenvalue on the imaginary axis, then X fires, unless clamping X leaves the number of unstable eigenvalues unchanged or raises it by one. In regular switches every conserved species whose clamping removes a saddle fires, through a double zero eigenvalue from which a Hopf curve emanates under standard nondegeneracy conditions; an exact counterexample shows that the clamping hypothesis is needed. Regularity, a count of folds, two inequalities on the decoy and a landing condition on the fast fibres give a locally unique, exponentially attracting relaxation cycle for slow binding. In the Markevich–Hoek–Kholodenko MAPK model, which has no Hopf bifurcation at its published rate constants, decoys on three species give purely imaginary pairs at every saddle, and the same determinants give a closed condition for where a binder moves the thresholds of the switch. The dual futile cycle is used as a worked example; its classification by target species is the subject of a companion paper.",
+  "supplement": "slow-decoy-bistable-switch-index-theorem-supplement.pdf"
+ },
+ {
+  "slug": "inert-decoys-dual-futile-cycle-oscillations",
+  "title": "Which inert decoys make the dual futile cycle oscillate? A Hopf classification for irreversible and reversible enzyme binding",
+  "date": "2026/12/25",
+  "url": "https://doi.org/10.5281/zenodo.25618085",
+  "doi": "10.5281/zenodo.25618085",
+  "shared": true,
+  "code": "https://github.com/drew2apps/inert-decoys",
+  "keywords": [
+   "Hopf bifurcation",
+   "dual futile cycle",
+   "multisite phosphorylation",
+   "chemical reaction network theory",
+   "computer-assisted proof",
+   "enzyme sequestration",
+   "relaxation oscillation"
+  ],
+  "abstract": "An inert decoy is a conserved species that binds one species X of a reaction network and does nothing else. We ask, for the sequential distributive dual futile cycle, on which species X an inert decoy can create oscillations, for irreversible enzyme binding (DFC) and for reversible binding (DFC<sub>R</sub>). For each target species we decide, for all rate constants, where a decoy can and cannot give a purely imaginary eigenvalue pair: at every saddle, at some saddles, at some stable core states, or nowhere. This is done for DFC; for DFC<sub>R</sub> the answer is the same, except that the statement about decoys on M and M<sub>pp</sub> at stable states is proved here only under four explicit polynomial sign conditions that are not yet certified. The positive answers other than “at every saddle” are existence statements: they say that such states exist, not which ones, and at stable core states the direction of the Hopf bifurcation is left open. At every saddle some decoy on M<sub>p</sub>E or M<sub>p</sub>F gives a double zero eigenvalue and purely imaginary pairs, and decoys on these targets give Hopf bifurcations at some stable core states; decoys on M<sub>p</sub>, E or F give Hopf bifurcations at some stable core states; decoys on M or M<sub>pp</sub> give purely imaginary pairs at some saddles but never at a stable core state; and no decoy on ME or M<sub>pp</sub>F gives a purely imaginary pair at any positive steady state. The difference between the targets is visible in the slow flow of a slow decoy on the S-shaped critical set: for a decoy on M<sub>p</sub>E the drift runs into both folds, for a decoy on ME away from them. Where oscillation is possible we construct it: a slow decoy on M<sub>p</sub>E produces an exponentially attracting relaxation cycle for a whole region of decoy parameters; at binding rate 1/100 a validated contraction of the return map encloses the cycle, with period in [9146.186, 9146.782]; and in the ERK2/MEK1/MKP3 model a slow binder opens a window of doses bounded by two certified supercritical Hopf points. The stable-state statement for M and M<sub>pp</sub> reduces to the order of the roots of five low-degree polynomials, which we prove for DFC by exact positivity certificates on explicit charts; for the reversible network one root order needs an exact resultant criterion and the window inequality a reduction to a face and to a transverse inequality. The transverse inequality is certified; the resultant criterion and the face inequality, with one further inequality, are the open conditions. All computer-assisted steps are exact or rigorous interval computations."
+ },
+ {
+  "slug": "dual-futile-cycle-non-oscillation",
+  "title": "Where the dual futile cycle cannot oscillate: scarce enzymes, layer Lyapunov certificates and slow decoys",
+  "date": "2026/12/25",
+  "url": "https://doi.org/10.5281/zenodo.25618085",
+  "doi": "10.5281/zenodo.25618085",
+  "shared": true,
+  "code": "https://github.com/drew2apps/inert-decoys",
+  "keywords": [
+   "Hopf bifurcation",
+   "dual futile cycle",
+   "multisite phosphorylation",
+   "chemical reaction network theory",
+   "computer-assisted proof",
+   "Lyapunov function",
+   "periodic orbits",
+   "sum of squares"
+  ],
+  "abstract": "No positive steady state of the sequential distributive dual futile cycle has a nonzero purely imaginary eigenvalue, in any of its sixteen binding variants, but this does not exclude periodic orbits that are not born at a steady state. We exclude them in three regimes, the first and the third also for some inert decoys (species that bind one species of the network and do nothing else). First, for every binding variant there is no nonconstant periodic orbit, and more generally no invariant simple closed rectifiable curve, when the enzymes are scarce relative to the substrate, below an explicit threshold that depends only on the rate constants, the substrate total and the ratio of the enzyme totals; with inert decoys on enzyme forms, including targets that create oscillations elsewhere, there is no nonconstant periodic orbit below a threshold that is uniform on compact parameter sets. Second, at one set of rate constants, every class of three one-parameter families of totals, through both folds of the bistable region, is gradient-like: exact rational sum-of-squares identities certify non-convex polynomial Lyapunov functions. Third, at the same rate constants, a slow inert decoy on the complex ME or on M<sub>pp</sub>F has no nonconstant periodic orbit, no homoclinic orbit and no heteroclinic cycle for all sufficiently small binding rates, although a decoy on M<sub>p</sub>E, with the same layer problem, has an attracting relaxation cycle; the difference lies in the sign of the slow drift at the two folds. We state the general problem and the obstructions to the natural methods for it."
+ },
+ {
+  "slug": "three-sites-hopf-bifurcation-phosphorylation",
+  "title": "Three sites is the threshold for Hopf bifurcation in sequential distributive phosphorylation, for every binding pattern",
+  "date": "2026/12/25",
+  "url": "https://doi.org/10.5281/zenodo.25618085",
+  "doi": "10.5281/zenodo.25618085",
+  "shared": true,
+  "code": "https://github.com/drew2apps/inert-decoys",
+  "keywords": [
+   "Hopf bifurcation",
+   "dual futile cycle",
+   "multisite phosphorylation",
+   "chemical reaction network theory",
+   "computer-assisted proof",
+   "sequential distributive phosphorylation",
+   "n-site phosphorylation",
+   "oscillations"
+  ],
+  "abstract": "In the sequential distributive n-site phosphorylation cycle under mass action, each enzyme–substrate complex may or may not dissociate back, giving 2<sup>2<i>n</i></sup> binding patterns. We give a computer-assisted proof of a supercritical Hopf bifurcation for n = 3 with no dissociation at all, and combine it with two perturbation lemmas: adding dissociation reactions, an instance of an inheritance theorem of Banaji, Boros and Hofbauer, and adding a site, Mislan’s argument extended to a new site with irreversible binding. This gives a supercritical Hopf bifurcation, hence orbitally stable periodic orbits, for every n ≥ 3 and every pattern. With the one-site exclusion and a certificate of a companion paper for all sixteen two-site patterns (Vassena’s theorem in the reversible case), three sites is the threshold for a purely imaginary eigenvalue pair at a positive steady state, for every pattern. For reversible binding this threshold is due to Mislan; the content here is the irreversible and mixed patterns."
  }
 ];

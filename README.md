@@ -61,7 +61,7 @@ Each page is `desk/js/<name>.js`, with its own colours and typeface in `desk/css
 
 ## Paper pages
 
-Google Scholar doesn't index Zenodo, so `/papers/<slug>/` has the abstract, the PDF and the tags Scholar reads. To add one: put the PDF at `papers/<slug>/<slug>.pdf` (5 MB at most) and list it in `papers.mjs` (`code`, `heading` and `license` are optional; the withdrawn KMT-2024-BLG-1157 paper is left out on purpose). `SEARCH_TITLES` in `gists.mjs` holds the page titles that search results show. The toy's page links to its papers; the desk itself doesn't.
+Google Scholar doesn't index Zenodo, so `/papers/<slug>/` has the abstract, the PDF and the tags Scholar reads. To add one: put the PDF at `papers/<slug>/<slug>.pdf` (5 MB at most) and list it in `papers.mjs` (`toy`, `code`, `heading`, `license` and `supplement` are optional; set `shared` when several papers have one DOI, so Scholar doesn't merge them; the withdrawn KMT-2024-BLG-1157 paper is left out on purpose). `SEARCH_TITLES` in `gists.mjs` holds the page titles that search results show. The toy's page links to its papers; the desk itself doesn't.
 
 ## The magic squares proof
 

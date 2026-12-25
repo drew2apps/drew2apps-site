@@ -117,7 +117,7 @@ const deskPage = ({ page, url, title, description, theme, plain, links }) => `<!
   <script type="importmap">{"imports":{"three":"/desk/lib/three.module.js"}}</script>
 </head>
 <body>
-  <div id="app"><p class="wait">Clearing the desk…</p></div>
+  <div id="app"><p class="wait">Clearing the desk…</p>${page === "table" ? `<div class="unseen">${plain}</div>` : ""}</div>
 ${gist({ page, links })}
   <noscript><main class="plain">${plain}</main></noscript>
   <script type="module" src="/desk/js-${V}/main.js"></script>
@@ -173,13 +173,13 @@ const nice = (d) => new Date(d.replace(/\//g, "-") + "T00:00Z").toLocaleDateStri
 for (const p of PAPERS) {
   const url = `/papers/${p.slug}/`, pdf = `${SITE}${url}${p.slug}.pdf`, toy = IDEAS.find((i) => i.page === p.toy);
   const data = { "@context": "https://schema.org", "@type": "ScholarlyArticle", headline: p.title, author: ME, datePublished: p.date.replace(/\//g, "-"), abstract: plainText(p.abstract), keywords: p.keywords, url: SITE + url, sameAs: p.url, license: p.license || "https://creativecommons.org/licenses/by/4.0/", encoding: { "@type": "MediaObject", contentUrl: pdf, encodingFormat: "application/pdf" } };
-  const head = [["citation_title", p.title], ["citation_author", "Carlson, Drew"], ["citation_publication_date", p.date], ["citation_pdf_url", pdf], ...(p.doi ? [["citation_doi", p.doi]] : [])].map(([n, c]) => `  <meta name="${n}" content="${esc(c)}">\n`).join("") + `  <script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>\n`;
+  const head = [["citation_title", p.title], ["citation_author", "Carlson, Drew"], ["citation_publication_date", p.date], ["citation_pdf_url", pdf], ...(p.doi && !p.shared ? [["citation_doi", p.doi]] : [])].map(([n, c]) => `  <meta name="${n}" content="${esc(c)}">\n`).join("") + `  <script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>\n`;
   const text = plainText(p.abstract), cut = text.slice(0, 155).replace(/\s+\S*$/, "") + "…";
   fs.writeFileSync(path.join(OUT, url, "index.html"), paperPage(url, `${p.title} | Drew Carlson`, cut, head, `<h1>${esc(p.title)}</h1><p class="by">Drew Carlson, ${nice(p.date)}</p><h2>${p.heading || "Abstract"}</h2>${p.abstract.startsWith("<p>") ? p.abstract : `<p>${p.abstract}</p>`}
-<p class="get"><a href="${p.slug}.pdf">Read the PDF</a><a href="${p.url}">${p.doi ? "Zenodo record" : "aiXiv record"}</a>${p.code ? `<a href="${p.code}">Code and proofs</a>` : ""}<a href="${toy.url}">Play with the idea</a></p>
+<p class="get"><a href="${p.slug}.pdf">Read the PDF</a>${p.supplement ? `<a href="${p.supplement}">Supplement</a>` : ""}<a href="${p.url}">${p.doi ? "Zenodo record" : "aiXiv record"}</a>${p.code ? `<a href="${p.code}">Code and proofs</a>` : ""}${toy ? `<a href="${toy.url}">Play with the idea</a>` : ""}</p>
 <h2>Cite this paper</h2><p>Drew Carlson, “${esc(p.title)}”, 2026. <a href="${p.url}">${p.doi ? "https://doi.org/" + p.doi : p.url}</a></p><p><a href="/papers/">All papers</a></p>`));
 }
-fs.writeFileSync(path.join(OUT, "papers", "index.html"), paperPage("/papers/", "Papers by Drew Carlson | Drew's Desk", "Papers by Drew Carlson on magic squares of squares, knots, gravitational lenses, Saturn and historical ciphers, with abstracts and PDFs.", "", `<h1>Papers</h1><ul>${[...PAPERS].sort((a, b) => b.date.localeCompare(a.date)).map((p) => `<li><a href="/papers/${p.slug}/">${esc(p.title)}</a><span>${nice(p.date)}</span></li>`).join("")}</ul>`));
+fs.writeFileSync(path.join(OUT, "papers", "index.html"), paperPage("/papers/", "Papers by Drew Carlson | Drew's Desk", "Papers by Drew Carlson on magic squares of squares, knots, gravitational lenses, Saturn, reaction networks and historical ciphers, with abstracts and PDFs.", "", `<h1>Papers</h1><ul>${[...PAPERS].sort((a, b) => b.date.localeCompare(a.date)).map((p) => `<li><a href="/papers/${p.slug}/">${esc(p.title)}</a><span>${nice(p.date)}</span></li>`).join("")}</ul>`));
 
 // ---------- 3. sitemap ----------
 const pages = ["/", ...IDEAS.map((i) => i.url), "/papers/", ...PAPERS.map((p) => `/papers/${p.slug}/`), ...PAGED.map(urlOf), ...MORE.map((m) => m[0])];
