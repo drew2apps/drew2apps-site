@@ -7,7 +7,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { GISTS } from "./gists.mjs";
+import { GISTS, SEARCH_TITLES } from "./gists.mjs";
+import { PAPERS } from "./papers.mjs";
 import { PAGED, cheesePage, urlOf, bugPage, bugUrl, versusPage, versusUrl } from "./content/cheese/pages.mjs";
 import { CAST } from "./desk/js/cheesecast.js";
 import { BUGS, VERSUS } from "./desk/js/cheesebook.js";
@@ -15,7 +16,7 @@ import { BUGS, VERSUS } from "./desk/js/cheesebook.js";
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
 const OUT = path.join(ROOT, "dist");
 const SITE = "https://drew2apps.com";
-const SKIP = new Set(["dist", "content", "functions", "node_modules", ".git", ".github", "build.mjs", "gists.mjs", "package.json", "package-lock.json", "README.md", "CLAUDE.md", ".gitignore", ".DS_Store"]);
+const SKIP = new Set(["dist", "content", "functions", "node_modules", ".git", ".github", "build.mjs", "gists.mjs", "papers.mjs", "package.json", "package-lock.json", "README.md", "CLAUDE.md", ".gitignore", ".DS_Store"]);
 
 // ---------- 1. static files ----------
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -90,7 +91,7 @@ const gist = ({ page, links }) => {
   const [q, text, facts] = GISTS[page];
   return `
   <section class="gist" aria-labelledby="gist"><h2 id="gist">${esc(q)}</h2><div>${text.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
-    <div><dl>${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl><ul>${links.map(([u, t]) => `<li><a href="${u}">${esc(t)}</a></li>`).join("")}</ul></div></section>`;
+    <div><dl>${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl><ul>${links.filter(([u]) => !PAPERS.some((p) => p.url === u)).map(([u, t]) => `<li><a href="${u}">${esc(t)}</a></li>`).join("")}${PAPERS.filter((p) => p.toy === page).map((p) => `<li><a href="/papers/${p.slug}/">Abstract and PDF: ${esc(p.title)}</a></li>`).join("")}</ul></div></section>`;
 };
 const deskPage = ({ page, url, title, description, theme, plain, links }) => `<!doctype html>
 <html lang="en" data-page="${page}">
@@ -126,12 +127,12 @@ ${gist({ page, links })}
 fs.writeFileSync(path.join(OUT, "index.html"), deskPage({
   page: "table", url: "/", title: "Drew's Desk", theme: "#568391",
   description: "Magic squares, Saturn, gravity lenses and coded telegrams: the questions Drew Carlson is working on, as toys you can pick up and play with.",
-  plain: `<h1>Drew's Desk</h1><ul>${IDEAS.map((i) => `<li><a href="${i.url}">${esc(i.question)}</a></li>`).join("")}</ul>`,
+  plain: `<h1>Drew's Desk</h1><ul>${IDEAS.map((i) => `<li><a href="${i.url}">${esc(i.question)}</a></li>`).join("")}<li><a href="/papers/">Papers</a></li></ul>`,
 }));
 for (const i of IDEAS) {
   fs.mkdirSync(path.join(OUT, i.url), { recursive: true });
   fs.writeFileSync(path.join(OUT, i.url, "index.html"), deskPage({
-    ...i, title: `${i.title} | Drew's Desk`, description: i.text,
+    ...i, title: `${SEARCH_TITLES[i.page] ?? i.title} | Drew's Desk`, description: i.text,
     plain: `<h1>${esc(i.title)}</h1><p>${esc(i.text)}</p><ul>${i.links.map(([u, t]) => `<li><a href="${u}">${esc(t)}</a></li>`).join("")}</ul>${i.page === "cheese" ? `<ul>${PAGED.map((c) => `<li><a href="${urlOf(c)}">${c.name}</a></li>`).join("")}${BUGS.map((k) => `<li><a href="${bugUrl(k)}">${CAST[k][0]}</a></li>`).join("")}${VERSUS.map((x) => `<li><a href="${versusUrl(x)}">${x.a.name} or ${x.b.name}</a></li>`).join("")}</ul>` : ""}<p><a href="/">Drew's Desk</a></p>`,
   }));
 }
@@ -147,8 +148,41 @@ for (const c of PAGED) {
 const MORE = [...BUGS.map((k) => [bugUrl(k), bugPage(k, { site: SITE, v: V })]), ...VERSUS.map((x) => [versusUrl(x), versusPage(x, { site: SITE, v: V })])];
 for (const [url, html] of MORE) { fs.mkdirSync(path.join(OUT, url), { recursive: true }); fs.writeFileSync(path.join(OUT, url, "index.html"), html); }
 
+// ---------- papers ----------
+// One plain page per paper, with the tags Google Scholar reads (scholar.google.com/intl/en/scholar/inclusion.html). The PDF sits in the same folder.
+const ME = { "@type": "Person", name: "Drew Carlson", url: SITE + "/", sameAs: ["https://orcid.org/0009-0002-2198-2181", "https://github.com/drew2apps"] };
+const paperPage = (url, title, description, head, main) => `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(description)}">
+  <link rel="canonical" href="${SITE}${url}">
+  <meta name="theme-color" content="#568391">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/desk/desk-${V}.css">
+${head}</head>
+<body class="paper"><a class="home" href="/"><span>Drew’s Desk</span></a>
+<main>${main}</main>
+</body>
+</html>
+`;
+const plainText = (h) => h.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+const nice = (d) => new Date(d.replace(/\//g, "-") + "T00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+for (const p of PAPERS) {
+  const url = `/papers/${p.slug}/`, pdf = `${SITE}${url}${p.slug}.pdf`, toy = IDEAS.find((i) => i.page === p.toy);
+  const data = { "@context": "https://schema.org", "@type": "ScholarlyArticle", headline: p.title, author: ME, datePublished: p.date.replace(/\//g, "-"), abstract: plainText(p.abstract), keywords: p.keywords, url: SITE + url, sameAs: p.url, license: "https://creativecommons.org/licenses/by/4.0/", encoding: { "@type": "MediaObject", contentUrl: pdf, encodingFormat: "application/pdf" } };
+  const head = [["citation_title", p.title], ["citation_author", "Carlson, Drew"], ["citation_publication_date", p.date], ["citation_pdf_url", pdf], ...(p.doi ? [["citation_doi", p.doi]] : [])].map(([n, c]) => `  <meta name="${n}" content="${esc(c)}">\n`).join("") + `  <script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>\n`;
+  const text = plainText(p.abstract), cut = text.slice(0, 155).replace(/\s+\S*$/, "") + "…";
+  fs.writeFileSync(path.join(OUT, url, "index.html"), paperPage(url, `${p.title} | Drew Carlson`, cut, head, `<h1>${esc(p.title)}</h1><p class="by">Drew Carlson, ${nice(p.date)}</p><h2>Abstract</h2><p>${p.abstract}</p>
+<p class="get"><a href="${p.slug}.pdf">Read the PDF</a><a href="${p.url}">${p.doi ? "Zenodo record" : "aiXiv record"}</a><a href="${p.code}">Code and proofs</a><a href="${toy.url}">Play with the idea</a></p>
+<h2>Cite this paper</h2><p>Drew Carlson, “${esc(p.title)}”, 2026. <a href="${p.url}">${p.doi ? "https://doi.org/" + p.doi : p.url}</a></p><p><a href="/papers/">All papers</a></p>`));
+}
+fs.writeFileSync(path.join(OUT, "papers", "index.html"), paperPage("/papers/", "Papers by Drew Carlson | Drew's Desk", "Papers by Drew Carlson on knots, cones and 3×3 magic squares of squares, with abstracts and PDFs.", "", `<h1>Papers</h1><ul>${PAPERS.map((p) => `<li><a href="/papers/${p.slug}/">${esc(p.title)}</a><span>${nice(p.date)}</span></li>`).join("")}</ul>`));
+
 // ---------- 3. sitemap ----------
-const pages = ["/", ...IDEAS.map((i) => i.url), ...PAGED.map(urlOf), ...MORE.map((m) => m[0])];
+const pages = ["/", ...IDEAS.map((i) => i.url), "/papers/", ...PAPERS.map((p) => `/papers/${p.slug}/`), ...PAGED.map(urlOf), ...MORE.map((m) => m[0])];
 fs.writeFileSync(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages.map((u) => `  <url><loc>${SITE}${u}</loc></url>`).join("\n")}

@@ -59,6 +59,10 @@ Each page is `desk/js/<name>.js`, with its own colours and typeface in `desk/css
 
 `gists.mjs` has a short plain answer for each toy. The build puts it at the bottom of the page as real HTML, so search engines and AI tools that don't run JavaScript can read it. When a result changes, change it there too.
 
+## Paper pages
+
+Google Scholar doesn't index Zenodo, so `/papers/<slug>/` has the abstract, the PDF and the tags Scholar reads. To add one: put the PDF at `papers/<slug>/<slug>.pdf` (5 MB at most) and list it in `papers.mjs`. `SEARCH_TITLES` in `gists.mjs` holds the page titles that search results show. The toy's page links to its papers; the desk itself doesn't.
+
 ## The magic squares proof
 
 - `desk/js/ratios.js`: the remainder tests, and the 425 ratios they leave with how each one was ruled out. It comes from `docs/CENSUS_TABLE.md` in the Lean repo.

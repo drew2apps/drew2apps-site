@@ -1,8 +1,8 @@
 // The short answer under each toy: plain HTML in the page itself, so search engines and AI tools that don't run the toy's code can read it.
 // Every fact here is already on the toy's page or in the paper it links to. page: [question, paragraphs, [[fact, value]...]]
 export const GISTS = {
-  magic: ["Is there a 3 by 3 magic square made of nine different square numbers?",
-    ["Nobody knows. No one has found one, and no one has proved it can’t exist.",
+  magic: ["Does a 3×3 magic square of squares exist?",
+    ["Nobody knows. A magic square of squares is a 3×3 magic square made of nine different square numbers. No one has found one, and no one has proved it can’t exist.",
       "Drew Carlson’s work rules out a large family. Take the sum of the top and left edges of the square and compare it with the sum of the bottom and right edges. For every ratio of those two totals up to 1,000, there is no such square. Remainders alone remove all but 425 of the 304,191 ratios. Of those 425, 293 are ruled out by proofs checked in the Lean proof assistant and 132 by computer algebra.",
       "There is no endless family to find either: no curve on the surface these squares form holds infinitely many of them, up to scaling. C. Dzoba stated part of that first."],
     [["Ratios up to 1,000", "304,191"], ["Left after remainder tests", "425"], ["Still open", "0 up to 1,000"]]],
@@ -60,4 +60,22 @@ export const GISTS = {
     ["That Emperor Maximilian seemed to want to stay in Mexico but couldn’t be counted on, that the evacuation had to be done by March, and that the ships were urgently needed. An American clerk in New Orleans, Charles Keefer, copied its 85 numbers but couldn’t read them. The French text was printed in 1874, and William Fishel matched the two in 1958.",
       "Drew Carlson’s paper rebuilds part of the code itself, by lining up the four numbers that repeat with French words that repeat. That pins down 8 of the 85 numbers. Another 39 are probable and 38 are guesses. The code book held about 2,350 words."],
     [["Sent", "3 December 1866"], ["Numbers in the cable", "85"], ["Pinned, probable, guessed", "8, 39, 38"]]],
+};
+
+// What the browser tab and search results call each page, in the words people search for.
+export const SEARCH_TITLES = {
+ "magic": "Magic square of squares: does a 3×3 one exist?",
+ "shell": "Knotted cones: can a seashell grow into a knot?",
+ "box": "Perfect cuboid: is there a perfect box?",
+ "lens": "Gravitational lenses with the most images: 5N − 1",
+ "dwarf": "The October 2018 Gaia microlensing event: a white dwarf",
+ "saturn": "Saturn's moment of inertia: why the measurements disagree",
+ "seal": "The Windischgrätz cipher letters: who was code 198?",
+ "agent": "James Wilkinson's dictionary cipher: Agent 13's books",
+ "disk": "Japanese cabinet cipher wheel of the 1890s",
+ "ledger": "Coded Civil War telegrams missing from the Official Records",
+ "wire": "Coded police telegram, Tipperary 1921, solved",
+ "bowl": "Ibn al-Durayhim's casebook: the beggar's poem in cipher",
+ "ruler": "Robert Bunch's coded letter to Lord Lyons, 1861",
+ "cable": "Coded cable to Napoleon III from Mexico, 1866"
 };
