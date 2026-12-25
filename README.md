@@ -55,6 +55,10 @@ Each page is `desk/js/<name>.js`, with its own colours and typeface in `desk/css
 | `/lord-lyons/` | `ruler.js` | Zenodo 25311463, sections 3 and 4. Words in dark ink on the ruler are placed by spelling, so they are approximate |
 | `/one-cable/` | `cable.js` | Zenodo 25224729: the 85 groups and the best alignment against Castelnau's text |
 
+## The short answers
+
+`gists.mjs` has a short plain answer for each toy. The build puts it at the bottom of the page as real HTML, so search engines and AI tools that don't run JavaScript can read it. When a result changes, change it there too.
+
 ## The magic squares proof
 
 - `desk/js/ratios.js`: the remainder tests, and the 425 ratios they leave with how each one was ruled out. It comes from `docs/CENSUS_TABLE.md` in the Lean repo.

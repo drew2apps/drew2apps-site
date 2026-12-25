@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
+import { GISTS } from "./gists.mjs";
 import { PAGED, cheesePage, urlOf, bugPage, bugUrl, versusPage, versusUrl } from "./content/cheese/pages.mjs";
 import { CAST } from "./desk/js/cheesecast.js";
 import { BUGS, VERSUS } from "./desk/js/cheesebook.js";
@@ -14,7 +15,7 @@ import { BUGS, VERSUS } from "./desk/js/cheesebook.js";
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
 const OUT = path.join(ROOT, "dist");
 const SITE = "https://drew2apps.com";
-const SKIP = new Set(["dist", "content", "functions", "node_modules", ".git", ".github", "build.mjs", "package.json", "package-lock.json", "README.md", "CLAUDE.md", ".gitignore", ".DS_Store"]);
+const SKIP = new Set(["dist", "content", "functions", "node_modules", ".git", ".github", "build.mjs", "gists.mjs", "package.json", "package-lock.json", "README.md", "CLAUDE.md", ".gitignore", ".DS_Store"]);
 
 // ---------- 1. static files ----------
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -83,7 +84,15 @@ const IDEAS = [
     text: "Nearly every cheese is a crowd of bacteria, yeasts and moulds. Pick from 1,965 cheeses, see who lives in each one, then change the crowd and find out which cheese it turns into.",
     links: [["https://doi.org/10.1016/j.cell.2014.05.041", "Read the rind study"], ["https://www.cheese.com", "cheese.com"]] },
 ];
-const deskPage = ({ page, url, title, description, theme, plain }) => `<!doctype html>
+// The short answer below the toy. It is in the page itself, for readers and for crawlers that don't run the toy.
+const gist = ({ page, links }) => {
+  if (!GISTS[page]) return "";
+  const [q, text, facts] = GISTS[page];
+  return `
+  <section class="gist" aria-labelledby="gist"><h2 id="gist">${esc(q)}</h2><div>${text.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+    <div><dl>${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl><ul>${links.map(([u, t]) => `<li><a href="${u}">${esc(t)}</a></li>`).join("")}</ul></div></section>`;
+};
+const deskPage = ({ page, url, title, description, theme, plain, links }) => `<!doctype html>
 <html lang="en" data-page="${page}">
 <head>
   <meta charset="utf-8">
@@ -108,6 +117,7 @@ const deskPage = ({ page, url, title, description, theme, plain }) => `<!doctype
 </head>
 <body>
   <div id="app"><p class="wait">Clearing the desk…</p></div>
+${gist({ page, links })}
   <noscript><main class="plain">${plain}</main></noscript>
   <script type="module" src="/desk/js-${V}/main.js"></script>
 </body>

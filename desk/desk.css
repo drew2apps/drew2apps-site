@@ -202,3 +202,10 @@ button,input{font:inherit;color:inherit}
 @media(prefers-reduced-motion:reduce){.clock button,.cards li{transition:none}.dot.new circle:not(.hit){animation:none}}
 @media(min-width:1000px){.hunt>p{max-width:31em}.hunt .chart{margin-top:-190px}.hunt .chart canvas{height:clamp(480px,min(58vw,92vh),760px)}.hunt .tip{top:226px}}
 @media(max-width:860px){.play{display:flex;flex-direction:column;align-items:stretch;gap:0}.play>div:first-child{display:contents}.board{order:1;margin-top:26px}.play .score,.play .note,.play .acts{order:2}.play .note{min-height:3.2em}}
+
+/* The short answer below each toy (gists.mjs), on the same Drew Blue the page ends on */
+.gist{background:#568391;color:#fff;padding:0 max(20px,3.4vw) 90px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px clamp(30px,6vw,110px);font-size:21px;line-height:1.45;font-weight:600}
+.gist::before{content:"";grid-column:1/-1;border-top:3px solid #fff;margin-bottom:26px}.gist h2{grid-column:1/-1;font:800 clamp(27px,3vw,42px)/1.12 Figtree,sans-serif;max-width:24em}
+.gist p{max-width:36em}.gist p+p{margin-top:16px}.gist dl{margin:0}.gist dt{font-size:18px}.gist dd{margin:0 0 14px;font-size:25px;font-weight:800;line-height:1.2}.gist ul{list-style:none;margin:22px 0 0;padding:0}.gist li+li{margin-top:8px}.gist a{color:inherit;text-underline-offset:5px}
+@media(max-width:800px){.gist{grid-template-columns:minmax(0,1fr);font-size:20px}}
+@media(scripting:enabled){body:has(.wait) .gist{display:none}}
